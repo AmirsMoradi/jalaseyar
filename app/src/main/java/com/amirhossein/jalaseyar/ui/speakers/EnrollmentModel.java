@@ -138,11 +138,11 @@ public final class EnrollmentModel extends AndroidViewModel {
         changes.setValue(0);
         Personnel.io.execute(() -> {
             try {
-                Personnel.persist(getApplication(), original, person);
+                boolean prepared = Personnel.persist(getApplication(), original, person);
                 saved = person != null;
                 main.post(() -> {
                     done = true;
-                    finishTask(person == null ? R.string.deleted : R.string.saved);
+                    finishTask(person == null ? R.string.deleted : prepared ? R.string.saved : R.string.pending_voice);
                 });
             } catch (RuntimeException e) {
                 main.post(() -> finishTask(e instanceof SQLiteConstraintException ?

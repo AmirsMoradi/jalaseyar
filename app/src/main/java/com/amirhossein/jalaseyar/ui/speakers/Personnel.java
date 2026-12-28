@@ -6,6 +6,8 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.widget.ImageView;
 
+import com.amirhossein.jalaseyar.ai.VoiceMatch;
+import com.amirhossein.jalaseyar.ai.VoiceProfiles;
 import com.amirhossein.jalaseyar.data.local.AppDatabase;
 import com.amirhossein.jalaseyar.data.local.SpeakerEntity;
 
@@ -83,7 +85,20 @@ final class Personnel {
         if (context.getFilesDir().equals(file.getParentFile())) file.delete();
     }
 
-    static void persist(Context context, SpeakerEntity old, SpeakerEntity next) {
+    static boolean persist(Context context, SpeakerEntity old, SpeakerEntity next) {
+        boolean prepared = true;
+        if (next != null && next.sampleAudioPath != null) {
+            if (Objects.equals(old.sampleAudioPath, next.sampleAudioPath)) {
+                next.voiceEmbedding = old.voiceEmbedding;
+            }
+            if (VoiceProfiles.installed(context) && !VoiceMatch.valid(next.voiceEmbedding)) {
+                try {
+                    next.voiceEmbedding = VoiceProfiles.enroll(context, next.sampleAudioPath);
+                } catch (IOException | RuntimeException | LinkageError error) {
+                    prepared = false;
+                }
+            }
+        }
         AppDatabase db = AppDatabase.getInstance(context);
         if (next == null) {
             if (db.speakers().delete(old) != 1) throw new IllegalStateException();
@@ -92,12 +107,10 @@ final class Personnel {
         } else {
             next.id = old.id;
             next.createdAt = old.createdAt;
-            if (Objects.equals(old.sampleAudioPath, next.sampleAudioPath)) {
-                next.voiceEmbedding = old.voiceEmbedding;
-            }
             if (db.speakers().update(next) != 1) throw new IllegalStateException();
         }
         discard(context, old.photoPath, next == null ? null : next.photoPath);
         discard(context, old.sampleAudioPath, next == null ? null : next.sampleAudioPath);
+        return prepared;
     }
 }

@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.amirhossein.jalaseyar.R;
+import com.amirhossein.jalaseyar.ai.VoiceMatch;
 import com.amirhossein.jalaseyar.data.local.AppDatabase;
 import com.amirhossein.jalaseyar.data.local.SpeakerEntity;
 import com.amirhossein.jalaseyar.databinding.ActivitySpeakersBinding;
@@ -99,7 +100,8 @@ public final class SpeakersActivity extends AppCompatActivity {
             String details = details(person);
             row.details.setText(details);
             row.details.setVisibility(details.isEmpty() ? View.GONE : View.VISIBLE);
-            row.status.setText(Personnel.exists(person.sampleAudioPath) ? R.string.ready : R.string.missing);
+            row.status.setText(VoiceMatch.valid(person.voiceEmbedding) ? R.string.prepared_voice :
+                    Personnel.exists(person.sampleAudioPath) ? R.string.ready : R.string.missing);
             Personnel.avatar(row.avatar, person.photoPath);
             row.getRoot().setOnClickListener(v -> open(person.id));
         }

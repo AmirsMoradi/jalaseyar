@@ -26,6 +26,12 @@ public interface SpeakerDao {
     @Query("SELECT * FROM speakers ORDER BY fullName, id")
     LiveData<List<SpeakerEntity>> observeAll();
 
+    @Query("SELECT * FROM speakers WHERE sampleAudioPath IS NOT NULL")
+    List<SpeakerEntity> withSample();
+
+    @Query("UPDATE speakers SET voiceEmbedding = :embedding WHERE id = :id AND sampleAudioPath = :path")
+    int setEmbedding(long id, String path, byte[] embedding);
+
     @Query("SELECT COUNT(*) FROM speakers")
     LiveData<Integer> observeCount();
 }

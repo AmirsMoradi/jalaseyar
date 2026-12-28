@@ -21,14 +21,15 @@ public final class SampleRecorder {
     }
 
     @SuppressLint("MissingPermission")
-    public File capture(File directory, IntConsumer progress) throws IOException {
+    public short[] record(int seconds, IntConsumer progress) throws IOException {
+        if (seconds < 1 || seconds > WavSample.SECONDS) throw new IllegalArgumentException();
         int channel = AudioFormat.CHANNEL_IN_MONO;
         int format = AudioFormat.ENCODING_PCM_16BIT;
         int min = AudioRecord.getMinBufferSize(WavSample.RATE, channel, format);
         if (min <= 0) throw new IOException();
         AudioRecord mic = new AudioRecord(MediaRecorder.AudioSource.MIC, WavSample.RATE,
                 channel, format, Math.max(min, 6400));
-        short[] pcm = new short[WavSample.SAMPLES];
+        short[] pcm = new short[seconds * WavSample.RATE];
         try {
             if (cancelled) throw new CancellationException();
             mic.startRecording();
@@ -49,6 +50,11 @@ public final class SampleRecorder {
             if (Math.abs((int) value) > 100) audible++;
         }
         if (audible < 1600) throw new Silent();
+        return pcm;
+    }
+
+    public File capture(File directory, IntConsumer progress) throws IOException {
+        short[] pcm = record(WavSample.SECONDS, progress);
         File file = File.createTempFile("sample_", ".wav", directory);
         try {
             Files.write(file.toPath(), WavSample.encode(pcm));

@@ -6,6 +6,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.JalaseYar">
+        <activity android:name=".ui.speakers.IdentifyActivity" android:exported="false" />
         <activity android:name=".ui.speakers.SpeakersActivity" android:exported="false" />
         <activity android:name=".ui.speakers.EnrollSpeakerActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".MainActivity" android:exported="true">
