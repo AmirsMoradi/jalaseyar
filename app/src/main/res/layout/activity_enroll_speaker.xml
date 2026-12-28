@@ -1,0 +1,209 @@
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:layoutDirection="rtl">
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:padding="20dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+      <TextView
+          android:id="@+id/heading"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:gravity="start"
+          android:paddingVertical="5dp"
+          android:textAppearance="?attr/textAppearanceHeadlineSmall"
+          android:text="@string/add" />
+      <Button
+          android:id="@+id/back"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          style="@style/Widget.Material3.Button.TextButton"
+          android:text="@string/back" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start"
+        android:paddingVertical="5dp"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:text="@string/optional" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+      <com.google.android.material.imageview.ShapeableImageView
+          android:id="@+id/avatar"
+          android:layout_width="56dp"
+          android:layout_height="56dp"
+          android:scaleType="centerCrop"
+          android:layout_marginEnd="12dp"
+          android:src="@android:drawable/ic_menu_myplaces"
+          app:shapeAppearanceOverlay="@style/Circle" />
+      <Button
+          android:id="@+id/photo"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          style="@style/Widget.Material3.Button.TonalButton"
+          android:text="@string/photo" />
+      <Button
+          android:id="@+id/clearPhoto"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          style="@style/Widget.Material3.Button.TextButton"
+          android:text="@string/clear_photo" />
+    </LinearLayout>
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/name">
+      <com.google.android.material.textfield.TextInputEditText
+          android:id="@+id/name"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:inputType="textPersonName"
+          android:maxLength="100"
+          android:singleLine="true"
+          android:gravity="start|center_vertical" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/code">
+      <com.google.android.material.textfield.TextInputEditText
+          android:id="@+id/code"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:inputType="text"
+          android:maxLength="32"
+          android:singleLine="true"
+          android:gravity="start|center_vertical" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/role">
+      <com.google.android.material.textfield.TextInputEditText
+          android:id="@+id/role"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:inputType="text"
+          android:maxLength="100"
+          android:singleLine="true"
+          android:gravity="start|center_vertical" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/dept">
+      <com.google.android.material.textfield.TextInputEditText
+          android:id="@+id/dept"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:inputType="text"
+          android:maxLength="100"
+          android:singleLine="true"
+          android:gravity="start|center_vertical" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <TextView
+        android:id="@+id/voice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start"
+        android:paddingVertical="5dp"
+        android:textAppearance="?attr/textAppearanceTitleLarge"
+        android:text="@string/voice" />
+    <TextView
+        android:id="@+id/guide"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start"
+        android:paddingVertical="5dp"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:text="@string/guide" />
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="10dp">
+      <TextView
+          android:id="@+id/passage"
+          android:textDirection="rtl"
+          android:textSize="18sp"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:text="@string/script"
+          android:padding="16dp"
+          android:lineSpacingExtra="6dp"
+          android:textAppearance="?attr/textAppearanceBodyLarge" />
+    </com.google.android.material.card.MaterialCardView>
+    <TextView
+        android:id="@+id/status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start"
+        android:paddingVertical="5dp"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:text="@string/missing" />
+    <ProgressBar
+        android:id="@+id/progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:max="150"
+        android:visibility="gone" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+      <Button
+          android:id="@+id/record"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          style="@style/Widget.Material3.Button.TonalButton"
+          android:text="@string/record" />
+      <Button
+          android:id="@+id/play"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          style="@style/Widget.Material3.Button.TextButton"
+          android:text="@string/play" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/privacy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start"
+        android:paddingVertical="5dp"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:text="@string/local" />
+    <Button
+        android:id="@+id/save"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/save" />
+    <Button
+        android:id="@+id/delete"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:text="@string/delete"
+        android:textColor="?attr/colorError" />
+  </LinearLayout>
+</ScrollView>

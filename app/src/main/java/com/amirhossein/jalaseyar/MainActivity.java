@@ -1,6 +1,8 @@
 package com.amirhossein.jalaseyar;
 
 import android.os.Bundle;
+import android.content.Intent;
+import com.amirhossein.jalaseyar.ui.speakers.SpeakersActivity;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -17,6 +19,7 @@ public class MainActivity extends AppCompatActivity {
         ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        binding.manage.setOnClickListener(v -> startActivity(new Intent(this, SpeakersActivity.class)));
         MeetingRepository repository = new MeetingRepository(this);
         NumberFormat numbers = NumberFormat.getIntegerInstance(Locale.forLanguageTag("fa-IR"));
         repository.meetingCount().observe(this, count ->

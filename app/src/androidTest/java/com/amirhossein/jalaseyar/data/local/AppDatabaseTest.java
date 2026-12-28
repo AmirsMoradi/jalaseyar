@@ -55,6 +55,25 @@ public class AppDatabaseTest {
     }
 
     @Test
+    public void personnelCodesAreOptionalAndUnique() {
+        speakers.insert(new SpeakerEntity("مریم"));
+        speakers.insert(new SpeakerEntity("مریم"));
+        SpeakerEntity first = new SpeakerEntity("رضا");
+        first.personnelCode = "007";
+        first.department = "فروش";
+        long id = speakers.insert(first);
+        SpeakerEntity second = new SpeakerEntity("علی");
+        second.personnelCode = "007";
+        try {
+            speakers.insert(second);
+            fail("Expected unique personnel code");
+        } catch (SQLiteConstraintException expected) {
+            assertEquals("فروش", speakers.find(id).department);
+            assertEquals("رضا", speakers.find(id).fullName);
+        }
+    }
+
+    @Test
     public void invalidSpeakerRollsBackMeeting() {
         MeetingEntity meeting = new MeetingEntity("آزمایشی");
         meeting.id = 42;
