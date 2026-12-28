@@ -3,7 +3,6 @@
     <string name="add">Add person</string>
     <string name="edit">Edit profile</string>
     <string name="back">Back</string>
-    <string name="search">Search by name, ID, role or department</string>
     <string name="empty">No people yet. Tap “Add person” to get started.</string>
     <string name="none">No matching people found.</string>
     <string name="name">Full name</string>

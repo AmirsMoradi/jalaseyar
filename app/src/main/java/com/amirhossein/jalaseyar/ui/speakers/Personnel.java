@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.widget.ImageView;
 
+import com.amirhossein.jalaseyar.R;
 import com.amirhossein.jalaseyar.ai.VoiceMatch;
 import com.amirhossein.jalaseyar.ai.VoiceProfiles;
 import com.amirhossein.jalaseyar.data.local.AppDatabase;
@@ -38,7 +39,7 @@ final class Personnel {
 
     static void avatar(ImageView image, String path) {
         image.setTag(path);
-        image.setImageResource(android.R.drawable.ic_menu_myplaces);
+        image.setImageResource(R.drawable.ic_avatar);
         if (path == null) return;
         io.execute(() -> {
             BitmapFactory.Options options = new BitmapFactory.Options();

@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -53,6 +55,7 @@ public final class IdentifyActivity extends AppCompatActivity {
             if (ticks == 0) render();
             b.progress.setProgress(model.ticks);
             IdentifyModel.Message message = model.result;
+            b.result.setVisibility(message == null ? View.GONE : View.VISIBLE);
             b.result.setText(message == null ? "" : getString(message.id, message.args));
         });
         AppDatabase.getInstance(this).speakers().observeAll().observe(this, model::update);
@@ -70,9 +73,12 @@ public final class IdentifyActivity extends AppCompatActivity {
         b.progress.setIndeterminate(model.preparing);
         b.test.setText(recording ? R.string.cancel_record : R.string.test_voice);
         b.test.setEnabled(installed && !model.preparing && !model.selected.isEmpty());
+        b.test.setIconResource(recording ? R.drawable.ic_stop : R.drawable.ic_mic);
+        b.selectedCount.setText(getString(R.string.selected_people, model.selected.size()));
         b.people.removeAllViews();
         boolean pending = false;
         int available = 0;
+        int spacing = Math.round(getResources().getDisplayMetrics().density * 6);
         for (SpeakerEntity person : model.people) {
             boolean ready = VoiceMatch.valid(person.voiceEmbedding);
             if (ready) available++;
@@ -80,13 +86,26 @@ public final class IdentifyActivity extends AppCompatActivity {
             MaterialCheckBox box = new MaterialCheckBox(this);
             String label = IdentifyModel.label(person);
             box.setText(ready ? label : getString(R.string.not_ready, label));
+            box.setTypeface(getResources().getFont(R.font.vazir_regular));
+            box.setTextSize(15);
+            box.setTextColor(getColor(ready ? R.color.ink : R.color.muted));
+            box.setMinHeight(Math.round(56 * getResources().getDisplayMetrics().density));
+            box.setPaddingRelative(spacing * 2, spacing, spacing * 2, spacing);
+            box.setBackgroundResource(model.selected.contains(person.id) ? R.drawable.bg_tint : R.drawable.bg_panel);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.bottomMargin = spacing;
+            box.setLayoutParams(params);
             box.setEnabled(installed && ready && !model.busy());
             box.setChecked(model.selected.contains(person.id));
             box.setOnCheckedChangeListener((button, checked) -> {
                 if (checked) model.selected.add(person.id);
                 else model.selected.remove(person.id);
                 b.test.setEnabled(!model.selected.isEmpty());
+                button.setBackgroundResource(checked ? R.drawable.bg_tint : R.drawable.bg_panel);
+                b.selectedCount.setText(getString(R.string.selected_people, model.selected.size()));
                 model.result = null;
+                b.result.setVisibility(View.GONE);
                 b.result.setText("");
             });
             b.people.addView(box);

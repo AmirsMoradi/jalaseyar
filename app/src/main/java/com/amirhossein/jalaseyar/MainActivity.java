@@ -1,20 +1,28 @@
 package com.amirhossein.jalaseyar;
 
-import android.os.Bundle;
 import android.content.Intent;
-import com.amirhossein.jalaseyar.ui.speakers.SpeakersActivity;
-import com.amirhossein.jalaseyar.ui.speakers.IdentifyActivity;
+import android.os.Bundle;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-
+import com.amirhossein.jalaseyar.ai.VoiceMatch;
+import com.amirhossein.jalaseyar.data.local.AppDatabase;
+import com.amirhossein.jalaseyar.data.local.SpeakerEntity;
 import com.amirhossein.jalaseyar.data.repository.MeetingRepository;
 import com.amirhossein.jalaseyar.databinding.ActivityMainBinding;
+import com.amirhossein.jalaseyar.databinding.RowSpeakerBinding;
+import com.amirhossein.jalaseyar.ui.speakers.EnrollSpeakerActivity;
+import com.amirhossein.jalaseyar.ui.speakers.IdentifyActivity;
+import com.amirhossein.jalaseyar.ui.speakers.SpeakersActivity;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
@@ -29,10 +37,32 @@ public class MainActivity extends AppCompatActivity {
         binding.identify.setOnClickListener(v -> startActivity(new Intent(this, IdentifyActivity.class)));
         MeetingRepository repository = new MeetingRepository(this);
         NumberFormat numbers = NumberFormat.getIntegerInstance(getResources().getConfiguration().getLocales().get(0));
-        repository.meetingCount().observe(this, count ->
-                binding.meetingsCount.setText(numbers.format(count)));
-        repository.speakerCount().observe(this, count ->
-                binding.speakersCount.setText(numbers.format(count)));
+        binding.add.setOnClickListener(v -> editPerson(0));
+        repository.meetingCount().observe(this, count -> {
+            binding.meetingsRow.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+            binding.meetingsCount.setText(numbers.format(count));
+        });
+        AppDatabase.getInstance(this).speakers().observeAll().observe(this, people -> {
+            int prepared = 0;
+            for (SpeakerEntity person : people) {
+                if (VoiceMatch.valid(person.voiceEmbedding)) prepared++;
+            }
+            binding.speakersCount.setText(numbers.format(people.size()));
+            binding.readyCount.setText(numbers.format(prepared));
+            binding.empty.setVisibility(people.isEmpty() ? View.VISIBLE : View.GONE);
+            binding.recentList.removeAllViews();
+            List<SpeakerEntity> recent = new ArrayList<>(people);
+            recent.sort(Comparator.comparingLong((SpeakerEntity p) -> p.createdAt).reversed());
+            for (int i = 0; i < Math.min(3, recent.size()); i++) {
+                SpeakerEntity person = recent.get(i);
+                RowSpeakerBinding row = RowSpeakerBinding.inflate(getLayoutInflater(), binding.recentList, true);
+                SpeakersActivity.bindPerson(row, person, v -> editPerson(person.id));
+            }
+        });
+    }
+
+    private void editPerson(long id) {
+        startActivity(new Intent(this, EnrollSpeakerActivity.class).putExtra("id", id));
     }
 
     private void chooseLanguage() {

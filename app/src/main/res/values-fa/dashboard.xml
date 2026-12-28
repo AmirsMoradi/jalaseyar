@@ -1,0 +1,16 @@
+<resources>
+    <string name="recent">تازه‌ترین افراد</string>
+    <string name="all_people">مشاهدهٔ همه</string>
+    <string name="ready_count">صداهای آماده</string>
+    <string name="offline_label">آفلاین</string>
+    <string name="open_test">آزمون تشخیص صدا</string>
+    <string name="empty_home">برای شروع، یک نفر را اضافه کنید و نمونهٔ صدایش را ضبط کنید.</string>
+    <string name="voice_ok">آماده</string>
+    <string name="voice_wait">نمونه ثبت شد</string>
+    <string name="voice_no">بدون نمونه</string>
+    <string name="selected_people">انتخاب‌شده: %1$d</string>
+    <string name="sample_time">۱۵ ثانیه</string>
+    <string name="search_hint">جستجوی افراد</string>
+    <string name="locale_short">فا</string>
+    <string name="voice_title">تشخیص گوینده</string>
+</resources>

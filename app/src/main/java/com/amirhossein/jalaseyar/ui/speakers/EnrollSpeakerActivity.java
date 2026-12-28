@@ -103,6 +103,7 @@ public final class EnrollSpeakerActivity extends AppCompatActivity {
                 }
             });
         }
+        if (recording != wasRecording) b.record.setIconResource(recording ? R.drawable.ic_stop : R.drawable.ic_mic);
         wasRecording = recording;
         if (recording) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -153,6 +154,7 @@ public final class EnrollSpeakerActivity extends AppCompatActivity {
                 if (mp == player) mp.start();
             });
             player.prepareAsync();
+            b.play.setIconResource(R.drawable.ic_stop);
             b.play.setText(R.string.stop);
         } catch (IOException | RuntimeException e) {
             stopPlayback();
@@ -164,6 +166,7 @@ public final class EnrollSpeakerActivity extends AppCompatActivity {
         if (player != null) {
             player.release();
             player = null;
+            b.play.setIconResource(R.drawable.ic_play);
             b.play.setText(R.string.play);
         }
     }

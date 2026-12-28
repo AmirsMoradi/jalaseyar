@@ -3,7 +3,6 @@
     <string name="add">افزودن شخص</string>
     <string name="edit">ویرایش مشخصات</string>
     <string name="back">بازگشت</string>
-    <string name="search">جستجوی نام، کد، سمت یا واحد</string>
     <string name="empty">هنوز کسی ثبت نشده است. برای شروع «افزودن شخص» را بزنید.</string>
     <string name="none">شخصی با این مشخصات پیدا نشد.</string>
     <string name="name">نام و نام خانوادگی</string>

@@ -1,0 +1,17 @@
+<resources>
+    <color name="canvas">#0B1321</color>
+    <color name="paper">#152235</color>
+    <color name="ink">#F2F6FF</color>
+    <color name="muted">#B0C2D8</color>
+    <color name="line">#2A3D55</color>
+    <color name="brand">#62E5CA</color>
+    <color name="on_brand">#00362F</color>
+    <color name="mint">#143F3B</color>
+    <color name="iris">#C0B9FF</color>
+    <color name="lilac">#332E56</color>
+    <color name="warm">#FFD190</color>
+    <color name="honey">#473321</color>
+    <color name="ocean">#112541</color>
+    <color name="aqua">#63F4D6</color>
+    <color name="subtle">#1D2E44</color>
+</resources>

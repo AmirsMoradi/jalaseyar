@@ -1,0 +1,16 @@
+<resources>
+    <string name="recent">Recently added</string>
+    <string name="all_people">View all</string>
+    <string name="ready_count">Voiceprints ready</string>
+    <string name="offline_label">Offline</string>
+    <string name="open_test">Identify a speaker</string>
+    <string name="empty_home">Add someone and record a voice sample to get started.</string>
+    <string name="voice_ok">Ready</string>
+    <string name="voice_wait">Sample saved</string>
+    <string name="voice_no">No sample</string>
+    <string name="selected_people">Selected: %1$d</string>
+    <string name="sample_time">15 seconds</string>
+    <string name="search_hint">Search people</string>
+    <string name="locale_short">EN</string>
+    <string name="voice_title">Voice match</string>
+</resources>

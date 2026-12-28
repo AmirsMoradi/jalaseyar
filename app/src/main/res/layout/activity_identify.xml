@@ -1,101 +1,175 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
     android:layoutDirection="locale">
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:layout_height="match_parent"
+        android:paddingHorizontal="18dp"
+        android:orientation="vertical">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:paddingVertical="6dp">
+            <ImageButton
+                android:id="@+id/back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_back"
+                android:contentDescription="@string/back"
+                android:background="?attr/selectableItemBackgroundBorderless" />
             <TextView
+                android:id="@+id/heading"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                style="@style/Heading"
                 android:text="@string/identify"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-            <Button
-                android:id="@+id/back"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/back" />
+                android:layout_marginStart="6dp"
+                android:textSize="22sp" />
         </LinearLayout>
-        <TextView
-            android:id="@+id/modelState"
+        <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
-        <TextView
-            android:id="@+id/filename"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingVertical="8dp"
-            android:text="@string/model_file"
-            android:textDirection="ltr"
-            android:textIsSelectable="true" />
-        <Button
-            android:id="@+id/install"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/import_model" />
-        <Button
-            android:id="@+id/prepare"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/prepare" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/candidates"
-            android:textAppearance="?attr/textAppearanceTitleLarge" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingVertical="10dp"
-            android:lineSpacingExtra="4dp"
-            android:text="@string/test_help" />
+            android:layout_height="0dp"
+            android:layout_weight="1">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_tint"
+                    android:padding="14dp"
+                    android:layout_marginTop="8dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical">
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:src="@drawable/ic_shield"
+                            app:tint="@color/brand"
+                            android:importantForAccessibility="no"
+                            android:layout_marginEnd="10dp" />
+                        <TextView
+                            android:id="@+id/modelState"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            style="@style/Body"
+                            android:textColor="@color/brand" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/filename"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/Caption"
+                        android:text="@string/model_file"
+                        android:paddingVertical="8dp"
+                        android:textDirection="ltr"
+                        android:textIsSelectable="true" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/install"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/Action"
+                        android:text="@string/import_model" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/prepare"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/Link"
+                        android:text="@string/prepare" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="20dp">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        style="@style/Heading"
+                        android:text="@string/candidates"
+                        android:textSize="17sp" />
+                    <TextView
+                        android:id="@+id/selectedCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/Caption"
+                        android:background="@drawable/bg_lavender"
+                        android:textColor="@color/iris"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp" />
+                </LinearLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Body"
+                    android:text="@string/test_help"
+                    android:layout_marginTop="8dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/people"
+                    android:layout_marginTop="10dp" />
+                <TextView
+                    android:id="@+id/empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Body"
+                    android:text="@string/no_profiles"
+                    android:gravity="center"
+                    android:padding="16dp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/manage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Link"
+                    android:text="@string/manage"
+                    app:icon="@drawable/ic_people" />
+            </LinearLayout>
+        </ScrollView>
         <LinearLayout
-            android:id="@+id/people"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
-        <TextView
-            android:id="@+id/empty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/no_profiles" />
-        <Button
-            android:id="@+id/manage"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/manage" />
-        <Button
-            android:id="@+id/test"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/test_voice" />
-        <ProgressBar
-            android:id="@+id/progress"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="50" />
-        <TextView
-            android:id="@+id/result"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite"
-            android:gravity="center"
-            android:paddingVertical="12dp"
-            android:textAppearance="?attr/textAppearanceTitleLarge" />
+            android:orientation="vertical"
+            android:paddingVertical="8dp">
+            <TextView
+                android:id="@+id/result"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Heading"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center"
+                android:textSize="17sp"
+                android:paddingVertical="10dp"
+                android:background="@drawable/bg_tint" />
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:progressTint="@color/brand"
+                android:visibility="gone"
+                android:max="50" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/test"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Action"
+                android:text="@string/test_voice"
+                app:icon="@drawable/ic_mic"
+                android:layout_marginTop="4dp" />
+        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+</FrameLayout>
