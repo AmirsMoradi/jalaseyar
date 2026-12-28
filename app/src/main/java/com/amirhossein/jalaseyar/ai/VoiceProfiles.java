@@ -3,6 +3,7 @@ package com.amirhossein.jalaseyar.ai;
 import android.content.Context;
 import android.net.Uri;
 
+import com.amirhossein.jalaseyar.BuildConfig;
 import com.amirhossein.jalaseyar.audio.WavSample;
 import com.amirhossein.jalaseyar.data.local.AppDatabase;
 import com.amirhossein.jalaseyar.data.local.SpeakerDao;
@@ -22,17 +23,24 @@ import java.util.Locale;
 import java.util.Map;
 
 public final class VoiceProfiles {
+    private static final String MODEL_NAME = "campplus-v1.onnx";
     private static final long MODEL_SIZE = 29596979;
     private static final String SHA256 = "98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5";
 
     private VoiceProfiles() {}
 
     private static File model(Context context) {
-        return new File(context.getFilesDir(), "campplus-v1.onnx");
+        return new File(context.getFilesDir(), MODEL_NAME);
     }
 
     public static boolean installed(Context context) {
-        return model(context).length() == MODEL_SIZE;
+        return BuildConfig.BUNDLED_VOICE || model(context).length() == MODEL_SIZE;
+    }
+
+    private static SpeakerIdentifier open(Context context) throws IOException {
+        return BuildConfig.BUNDLED_VOICE
+                ? new SherpaIdentifier(context.getAssets(), MODEL_NAME)
+                : new SherpaIdentifier(model(context));
     }
 
     public static synchronized void install(Context context, Uri uri) throws IOException {
@@ -81,7 +89,7 @@ public final class VoiceProfiles {
     }
 
     public static synchronized byte[] enroll(Context context, String path) throws IOException {
-        try (SpeakerIdentifier identifier = new SherpaIdentifier(model(context))) {
+        try (SpeakerIdentifier identifier = open(context)) {
             return identifier.extract(readSample(path));
         }
     }
@@ -89,7 +97,7 @@ public final class VoiceProfiles {
     public static synchronized int prepare(Context context) throws IOException {
         SpeakerDao dao = AppDatabase.getInstance(context).speakers();
         int failed = 0;
-        try (SpeakerIdentifier identifier = new SherpaIdentifier(model(context))) {
+        try (SpeakerIdentifier identifier = open(context)) {
             for (SpeakerEntity person : dao.withSample()) {
                 if (VoiceMatch.valid(person.voiceEmbedding)) continue;
                 try {
@@ -105,7 +113,7 @@ public final class VoiceProfiles {
 
     public static synchronized long identify(Context context, short[] pcm, Map<Long, byte[]> selected)
             throws IOException {
-        try (SpeakerIdentifier identifier = new SherpaIdentifier(model(context))) {
+        try (SpeakerIdentifier identifier = open(context)) {
             return identifier.identify(pcm, selected);
         }
     }

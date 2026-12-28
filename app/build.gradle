@@ -2,6 +2,30 @@ plugins {
     id 'com.android.application'
 }
 
+def voiceModel = rootProject.file('../JalaseYar-Models/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx')
+def bundleVoice = providers.gradleProperty('bundleVoice').map { it.toBoolean() }.getOrElse(voiceModel.isFile())
+if (!bundleVoice) {
+    layout.buildDirectory.set(layout.projectDirectory.dir('build/lite'))
+}
+def voiceAssets = layout.buildDirectory.dir('generated/voiceAssets')
+
+def prepareVoiceModel = tasks.register('prepareVoiceModel', Sync) {
+    from voiceModel
+    into voiceAssets
+    rename { 'campplus-v1.onnx' }
+    doFirst {
+        def digest = java.security.MessageDigest.getInstance('SHA-256')
+        voiceModel.withInputStream { input ->
+            byte[] buffer = new byte[65536]
+            int n
+            while ((n = input.read(buffer)) != -1) digest.update(buffer, 0, n)
+        }
+        if (digest.digest().encodeHex().toString() != '98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5') {
+            throw new GradleException('Unexpected CAM++ model file')
+        }
+    }
+}
+
 android {
     namespace 'com.amirhossein.jalaseyar'
     compileSdk 35
@@ -10,8 +34,9 @@ android {
         applicationId 'com.amirhossein.jalaseyar'
         minSdk 26
         targetSdk 35
-        versionCode 4
-        versionName '0.4'
+        versionCode 5
+        versionName '0.5'
+        buildConfigField 'boolean', 'BUNDLED_VOICE', bundleVoice.toString()
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         javaCompileOptions {
             annotationProcessorOptions {
@@ -37,11 +62,21 @@ android {
 
     buildFeatures {
         viewBinding true
+        buildConfig true
+    }
+    androidResources {
+        noCompress += 'onnx'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+if (bundleVoice) {
+    if (!voiceModel.isFile()) throw new GradleException('Missing CAM++ model: ' + voiceModel)
+    android.sourceSets.main.assets.srcDir(voiceAssets)
+    tasks.named('preBuild').configure { dependsOn prepareVoiceModel }
 }
 
 dependencies {
