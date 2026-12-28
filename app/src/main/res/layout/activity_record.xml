@@ -1,0 +1,149 @@
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:layoutDirection="locale">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingBottom="8dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:paddingVertical="6dp">
+            <ImageButton
+                android:id="@+id/back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_back"
+                android:contentDescription="@string/back"
+                android:background="?attr/selectableItemBackgroundBorderless" />
+            <TextView
+                android:id="@+id/heading"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                style="@style/Heading"
+                android:text="@string/recording"
+                android:layout_marginStart="6dp"
+                android:textSize="22sp" />
+        </LinearLayout>
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="14dp">
+                <TextView
+                    android:id="@+id/title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Heading"
+                    android:gravity="center"
+                    android:layout_marginTop="12dp" />
+                <TextView
+                    android:id="@+id/date"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Caption"
+                    android:gravity="center" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_hero"
+                    android:padding="18dp"
+                    android:layout_marginTop="10dp">
+                    <TextView
+                        android:id="@+id/state"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/Body"
+                        android:text="@string/starting"
+                        android:gravity="center"
+                        android:textColor="@color/aqua" />
+                    <TextView
+                        android:id="@+id/timer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/Heading"
+                        android:gravity="center"
+                        android:textColor="#FFFFFF"
+                        android:textSize="40sp"
+                        android:textDirection="ltr"
+                        android:layout_marginTop="8dp" />
+                    <com.amirhossein.jalaseyar.ui.meeting.WaveView
+                        android:id="@+id/wave"
+                        android:layout_width="match_parent"
+                        android:layout_height="104dp"
+                        android:importantForAccessibility="no" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/Caption"
+                        android:text="@string/format_label"
+                        android:gravity="center"
+                        android:textColor="@color/aqua"
+                        android:textDirection="ltr" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_panel"
+                    android:padding="16dp"
+                    android:layout_marginTop="8dp">
+                    <TextView
+                        android:id="@+id/storage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/Body"
+                        android:gravity="center" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/Caption"
+                        android:text="@string/auto_save"
+                        android:gravity="center"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mark"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/SoftAction"
+                    android:text="@string/mark_now"
+                    app:icon="@drawable/ic_flag"
+                    android:layout_marginTop="14dp" />
+                <TextView
+                    android:id="@+id/markers"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Body"
+                    android:gravity="center" />
+            </LinearLayout>
+        </ScrollView>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/pause"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/SoftAction"
+            android:text="@string/pause_meeting"
+            app:icon="@drawable/ic_pause" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/end"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Action"
+            android:text="@string/finish_meeting"
+            app:icon="@drawable/ic_stop" />
+    </LinearLayout>
+</FrameLayout>

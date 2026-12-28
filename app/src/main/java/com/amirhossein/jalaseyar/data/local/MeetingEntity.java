@@ -10,6 +10,10 @@ public class MeetingEntity {
     @PrimaryKey(autoGenerate = true)
     public long id;
     @NonNull public String title;
+    @Nullable public String subject;
+    @Nullable public String location;
+    @Nullable public String language;
+    @Nullable public String markers;
     public long createdAt = System.currentTimeMillis();
     public long durationMs;
     @Nullable public String audioPath;
@@ -19,5 +23,9 @@ public class MeetingEntity {
 
     public MeetingEntity(@NonNull String title) {
         this.title = title;
+    }
+
+    public boolean active() {
+        return "RECORDING".equals(status) || "PAUSED".equals(status);
     }
 }

@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name" translatable="false">JalaseYar</string>
-    <string name="meetings">Saved meetings</string>
     <string name="speakers">Registered people</string>
     <string name="language">App language</string>
     <string name="system_language">Use device language</string>

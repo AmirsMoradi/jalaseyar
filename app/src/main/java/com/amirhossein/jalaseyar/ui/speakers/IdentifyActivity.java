@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.amirhossein.jalaseyar.R;
+import com.amirhossein.jalaseyar.audio.AudioRecordingService;
 import com.amirhossein.jalaseyar.ai.VoiceMatch;
 import com.amirhossein.jalaseyar.ai.VoiceProfiles;
 import com.amirhossein.jalaseyar.data.local.AppDatabase;
@@ -46,6 +47,10 @@ public final class IdentifyActivity extends AppCompatActivity {
         b.install.setOnClickListener(v -> picker.launch(new String[]{"*/*"}));
         b.prepare.setOnClickListener(v -> model.prepare(null));
         b.test.setOnClickListener(v -> {
+            if (AudioRecordingService.active() != null) {
+                Toast.makeText(this, R.string.active_notice, Toast.LENGTH_LONG).show();
+                return;
+            }
             if (model.recorder != null) model.cancel();
             else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                 model.start();

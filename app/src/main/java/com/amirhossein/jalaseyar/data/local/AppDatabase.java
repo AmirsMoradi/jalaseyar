@@ -1,6 +1,10 @@
 package com.amirhossein.jalaseyar.data.local;
 
 import android.content.Context;
+import android.database.Cursor;
+import com.amirhossein.jalaseyar.audio.MeetingWav;
+import java.io.File;
+import java.io.IOException;
 import androidx.annotation.NonNull;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
@@ -10,8 +14,37 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
 @Database(entities = {SpeakerEntity.class, MeetingEntity.class, MeetingAttendeeCrossRef.class},
-        version = 2, exportSchema = true)
+        version = 3, exportSchema = true)
 public abstract class AppDatabase extends RoomDatabase {
+    public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE meetings ADD COLUMN subject TEXT");
+            db.execSQL("ALTER TABLE meetings ADD COLUMN location TEXT");
+            db.execSQL("ALTER TABLE meetings ADD COLUMN language TEXT");
+            db.execSQL("ALTER TABLE meetings ADD COLUMN markers TEXT");
+        }
+    };
+
+    private static final Callback RECOVERY = new Callback() {
+        @Override
+        public void onOpen(@NonNull SupportSQLiteDatabase db) {
+            try (Cursor rows = db.query("SELECT id, audioPath FROM meetings WHERE status IN ('RECORDING','PAUSED')")) {
+                while (rows.moveToNext()) {
+                    long ms = 0;
+                    if (!rows.isNull(1)) {
+                        try {
+                            ms = MeetingWav.recover(new File(rows.getString(1)));
+                        } catch (IOException ignored) {
+                        }
+                    }
+                    db.execSQL("UPDATE meetings SET status = 'INTERRUPTED', durationMs = ? WHERE id = ?",
+                            new Object[]{ms, rows.getLong(0)});
+                }
+            }
+        }
+    };
+
     public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase db) {
@@ -32,7 +65,8 @@ public abstract class AppDatabase extends RoomDatabase {
             synchronized (AppDatabase.class) {
                 if (instance == null) {
                     instance = Room.databaseBuilder(context.getApplicationContext(),
-                            AppDatabase.class, "jalaseyar.db").addMigrations(MIGRATION_1_2).build();
+                            AppDatabase.class, "jalaseyar.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                            .addCallback(RECOVERY).build();
                 }
             }
         }

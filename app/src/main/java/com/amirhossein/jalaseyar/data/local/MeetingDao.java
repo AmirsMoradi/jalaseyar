@@ -13,6 +13,22 @@ import java.util.List;
 
 @Dao
 public abstract class MeetingDao {
+    private static final String WITH_NAMES = "SELECT m.*, (SELECT group_concat(s.fullName, ' · ') "
+            + "FROM meeting_attendees a JOIN speakers s ON s.id = a.speakerId "
+            + "WHERE a.meetingId = m.id) AS names FROM meetings m ";
+
+    @Query(WITH_NAMES + "ORDER BY m.createdAt DESC, m.id DESC")
+    public abstract LiveData<List<MeetingRow>> archive();
+
+    @Query(WITH_NAMES + "WHERE m.id = :id")
+    public abstract LiveData<MeetingRow> observe(long id);
+
+    @Query("UPDATE meetings SET durationMs=:ms, status=:state, markers=:marks WHERE id=:id")
+    public abstract int progress(long id, long ms, String state, String marks);
+
+    @Query("UPDATE meetings SET title=:title WHERE id=:id AND status NOT IN ('RECORDING','PAUSED')")
+    public abstract int rename(long id, String title);
+
     @Insert
     protected abstract long insert(MeetingEntity meeting);
 

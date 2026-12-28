@@ -9,6 +9,9 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 
 import com.amirhossein.jalaseyar.ai.VoiceMatch;
+import com.amirhossein.jalaseyar.audio.AudioRecordingService;
+import com.amirhossein.jalaseyar.ui.meeting.ArchiveActivity;
+import com.amirhossein.jalaseyar.ui.meeting.NewMeetingActivity;
 import com.amirhossein.jalaseyar.data.local.AppDatabase;
 import com.amirhossein.jalaseyar.data.local.SpeakerEntity;
 import com.amirhossein.jalaseyar.data.repository.MeetingRepository;
@@ -32,6 +35,16 @@ public class MainActivity extends AppCompatActivity {
         ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        binding.newMeeting.setOnClickListener(v -> NewMeetingActivity.open(this));
+        binding.meetingsRow.setOnClickListener(v -> startActivity(new Intent(this, ArchiveActivity.class)));
+        AudioRecordingService.live().observe(this, state -> {
+            boolean running = state != null && !state.done;
+            int label = running ? R.string.go_live : R.string.new_meeting;
+            if (!getString(label).contentEquals(binding.newMeeting.getText())) binding.newMeeting.setText(label);
+            int title = !running ? R.string.meeting_hub : state.paused ? R.string.paused : R.string.active_record;
+            if (!getString(title).contentEquals(binding.meetingTitle.getText())) binding.meetingTitle.setText(title);
+            binding.identify.setEnabled(!running);
+        });
         binding.language.setOnClickListener(v -> chooseLanguage());
         binding.manage.setOnClickListener(v -> startActivity(new Intent(this, SpeakersActivity.class)));
         binding.identify.setOnClickListener(v -> startActivity(new Intent(this, IdentifyActivity.class)));
@@ -39,7 +52,6 @@ public class MainActivity extends AppCompatActivity {
         NumberFormat numbers = NumberFormat.getIntegerInstance(getResources().getConfiguration().getLocales().get(0));
         binding.add.setOnClickListener(v -> editPerson(0));
         repository.meetingCount().observe(this, count -> {
-            binding.meetingsRow.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
             binding.meetingsCount.setText(numbers.format(count));
         });
         AppDatabase.getInstance(this).speakers().observeAll().observe(this, people -> {

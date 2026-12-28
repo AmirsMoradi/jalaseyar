@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.amirhossein.jalaseyar.R;
+import com.amirhossein.jalaseyar.audio.AudioRecordingService;
 import com.amirhossein.jalaseyar.data.local.SpeakerEntity;
 import com.amirhossein.jalaseyar.databinding.ActivityEnrollSpeakerBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -127,6 +128,10 @@ public final class EnrollSpeakerActivity extends AppCompatActivity {
     }
 
     private void toggleRecord() {
+        if (AudioRecordingService.active() != null) {
+            Toast.makeText(this, R.string.active_notice, Toast.LENGTH_LONG).show();
+            return;
+        }
         stopPlayback();
         if (model.recorder != null) model.cancel();
         else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
@@ -137,6 +142,10 @@ public final class EnrollSpeakerActivity extends AppCompatActivity {
     }
 
     private void togglePlayback() {
+        if (AudioRecordingService.active() != null) {
+            Toast.makeText(this, R.string.active_notice, Toast.LENGTH_LONG).show();
+            return;
+        }
         if (player != null) {
             stopPlayback();
             return;

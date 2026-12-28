@@ -12,5 +12,4 @@
     <string name="sample_time">15 seconds</string>
     <string name="search_hint">Search people</string>
     <string name="locale_short">EN</string>
-    <string name="voice_title">Voice match</string>
 </resources>

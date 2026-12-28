@@ -74,6 +74,34 @@ public class AppDatabaseTest {
     }
 
     @Test
+    public void recordingKeepsAttendeesAndMarksAcrossPauseRenameAndDelete() {
+        long speakerId = speakers.insert(new SpeakerEntity("مریم"));
+        MeetingEntity meeting = new MeetingEntity("بررسی پروژه");
+        meeting.language = "mixed";
+        meeting.subject = "هزینه‌ها";
+        meeting.location = "اتاق ۲";
+        meeting.status = "RECORDING";
+        long id = meetings.createWithAttendees(meeting, Collections.singletonList(speakerId));
+        assertEquals(1, meetings.progress(id, 3200, "PAUSED", "1400,3000"));
+        assertTrue(meetings.find(id).active());
+        assertEquals(0, meetings.rename(id, "نام دیگر"));
+        assertEquals(1, meetings.progress(id, 6100, "SAVED", "1400,3000,5500"));
+        assertEquals(1, meetings.rename(id, "مصوبات"));
+        MeetingEntity saved = meetings.find(id);
+        assertFalse(saved.active());
+        assertEquals("مصوبات", saved.title);
+        assertEquals("mixed", saved.language);
+        assertEquals("هزینه‌ها", saved.subject);
+        assertEquals("اتاق ۲", saved.location);
+        assertEquals(6100, saved.durationMs);
+        assertEquals("1400,3000,5500", saved.markers);
+        assertEquals(speakerId, meetings.attendees(id).get(0).id);
+        assertEquals(1, meetings.delete(saved));
+        assertTrue(meetings.attendees(id).isEmpty());
+        assertNotNull(speakers.find(speakerId));
+    }
+
+    @Test
     public void invalidSpeakerRollsBackMeeting() {
         MeetingEntity meeting = new MeetingEntity("آزمایشی");
         meeting.id = 42;

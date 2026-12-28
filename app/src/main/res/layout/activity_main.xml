@@ -62,7 +62,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     style="@style/Heading"
-                    android:text="@string/voice_title"
+                    android:id="@+id/meetingTitle"
+                    android:text="@string/meeting_hub"
                     android:textSize="22sp"
                     android:textColor="#FFFFFF" />
                 <TextView
@@ -85,11 +86,11 @@
                 android:scaleType="fitXY"
                 android:importantForAccessibility="no" />
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/identify"
+                android:id="@+id/newMeeting"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 style="@style/Action"
-                android:text="@string/open_test"
+                android:text="@string/new_meeting"
                 app:icon="@drawable/ic_mic"
                 app:backgroundTint="@color/aqua"
                 android:textColor="@color/ocean"
@@ -180,20 +181,39 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:id="@+id/meetingsRow"
-            android:visibility="gone"
+            android:background="@drawable/bg_panel"
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="14dp"
             android:layout_marginTop="8dp">
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 style="@style/Body"
-                android:text="@string/meetings" />
+                app:drawableStartCompat="@drawable/ic_archive"
+                app:drawableTint="@color/brand"
+                android:drawablePadding="10dp"
+                android:textColor="@color/ink"
+                android:text="@string/meeting_archive" />
             <TextView
                 android:id="@+id/meetingsCount"
+                app:drawableEndCompat="@drawable/ic_next"
+                android:drawablePadding="8dp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 style="@style/Heading" />
         </LinearLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/identify"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            style="@style/SoftAction"
+            app:icon="@drawable/ic_wave"
+            android:text="@string/open_test" />
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
