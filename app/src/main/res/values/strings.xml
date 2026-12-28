@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">جلسه‌یار</string>
+    <string name="meetings">جلسه‌های ذخیره‌شده</string>
+    <string name="speakers">افراد ثبت‌شده</string>
+    <style name="Theme.JalaseYar" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#008577</item>
+    </style>
+</resources>
