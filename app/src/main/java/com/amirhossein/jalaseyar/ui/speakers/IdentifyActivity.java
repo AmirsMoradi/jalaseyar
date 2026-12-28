@@ -52,7 +52,8 @@ public final class IdentifyActivity extends AppCompatActivity {
         model.changes.observe(this, ticks -> {
             if (ticks == 0) render();
             b.progress.setProgress(model.ticks);
-            b.result.setText(model.result);
+            IdentifyModel.Message message = model.result;
+            b.result.setText(message == null ? "" : getString(message.id, message.args));
         });
         AppDatabase.getInstance(this).speakers().observeAll().observe(this, model::update);
     }
@@ -85,7 +86,7 @@ public final class IdentifyActivity extends AppCompatActivity {
                 if (checked) model.selected.add(person.id);
                 else model.selected.remove(person.id);
                 b.test.setEnabled(!model.selected.isEmpty());
-                model.result = "";
+                model.result = null;
                 b.result.setText("");
             });
             b.people.addView(box);

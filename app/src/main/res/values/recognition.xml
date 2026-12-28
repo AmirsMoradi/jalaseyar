@@ -1,22 +1,22 @@
 <resources>
-    <string name="identify">تشخیص گوینده</string>
-    <string name="prepared_voice">اثر انگشت صوتی آماده است</string>
-    <string name="pending_voice">اطلاعات ذخیره شد. برای آماده‌سازی صدا به «تشخیص گوینده» بروید.</string>
-    <string name="model_missing">برای راه‌اندازی، فایل مدل CAM++ را از حافظهٔ دستگاه انتخاب کنید. این کار فقط یک بار لازم است.</string>
+    <string name="identify">Speaker identification</string>
+    <string name="prepared_voice">Voiceprint ready</string>
+    <string name="pending_voice">Profile saved. Open Speaker identification to prepare the voiceprint.</string>
+    <string name="model_missing">Select the CAM++ model file from your device. You only need to do this once.</string>
     <string name="model_file" translatable="false">3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx</string>
-    <string name="model_loaded">مدل CAM++ روی گوشی نصب است</string>
-    <string name="import_model">انتخاب فایل مدل</string>
-    <string name="prepare">آماده‌سازی نمونه‌های قبلی</string>
-    <string name="candidates">افراد حاضر در آزمون</string>
-    <string name="test_help">فقط افراد حاضر را انتخاب کنید. با رضایت گوینده، از او بخواهید ۵ ثانیه به‌تنهایی و با صدای طبیعی صحبت کند. صدای آزمون ذخیره نمی‌شود.</string>
-    <string name="no_profiles">برای شروع، در «مدیریت پرسنل» یک نمونهٔ صدا ثبت کنید.</string>
-    <string name="test_voice">آزمون ۵ ثانیه‌ای</string>
-    <string name="working">در حال آماده‌سازی اثر انگشت‌های صوتی…</string>
-    <string name="analyzing">در حال مقایسهٔ صدا…</string>
-    <string name="import_failed">مدل بارگذاری نشد. فایل اصلی با نام بالا را دوباره انتخاب کنید.</string>
-    <string name="partial_failure">تعداد نمونه‌های پردازش‌نشده: %1$d. دوباره تلاش کنید یا صدای این افراد را ضبط کنید.</string>
-    <string name="model_error">پردازش صدا انجام نشد. فایل مدل و نمونه‌های صدا را بررسی کنید.</string>
-    <string name="unknown">گوینده ناشناس است</string>
-    <string name="recognized">گویندهٔ احتمالی: %1$s</string>
-    <string name="not_ready">%1$s (نمونه آماده نیست)</string>
+    <string name="model_loaded">CAM++ is installed on this device</string>
+    <string name="import_model">Choose model file</string>
+    <string name="prepare">Process saved samples</string>
+    <string name="candidates">People in this test</string>
+    <string name="test_help">Select only the people present. With their permission, ask one person to speak naturally for 5 seconds. The test recording is not saved.</string>
+    <string name="no_profiles">To get started, record a voice sample in People.</string>
+    <string name="test_voice">Start 5-second test</string>
+    <string name="working">Preparing voiceprints…</string>
+    <string name="analyzing">Comparing voices…</string>
+    <string name="import_failed">Could not load the model. Select the original file named above.</string>
+    <string name="partial_failure">Samples that could not be processed: %1$d. Retry or record new samples for these people.</string>
+    <string name="model_error">Could not process audio. Check the model file and voice samples.</string>
+    <string name="unknown">Unknown speaker</string>
+    <string name="recognized">Likely speaker: %1$s</string>
+    <string name="not_ready">%1$s (sample not ready)</string>
 </resources>

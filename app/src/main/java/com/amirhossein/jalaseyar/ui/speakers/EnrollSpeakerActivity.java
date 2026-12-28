@@ -21,7 +21,6 @@ import com.amirhossein.jalaseyar.databinding.ActivityEnrollSpeakerBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.IOException;
-import java.util.Locale;
 import java.util.Objects;
 
 public final class EnrollSpeakerActivity extends AppCompatActivity {
@@ -120,8 +119,7 @@ public final class EnrollSpeakerActivity extends AppCompatActivity {
         b.progress.setVisibility(recording ? View.VISIBLE : View.GONE);
         b.progress.setProgress(model.ticks);
         if (recording) {
-            b.status.setText(String.format(Locale.forLanguageTag("fa-IR"),
-                    getString(R.string.remaining), 15 - model.ticks / 10));
+            b.status.setText(getString(R.string.remaining, 15 - model.ticks / 10));
         } else {
             b.status.setText(hasSample ? R.string.ready : R.string.missing);
         }

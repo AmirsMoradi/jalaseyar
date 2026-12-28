@@ -32,7 +32,7 @@ public final class IdentifyModel extends AndroidViewModel {
     SampleRecorder recorder;
     boolean preparing;
     int ticks;
-    String result = "";
+    Message result;
 
     public IdentifyModel(@NonNull Application application) {
         super(application);
@@ -42,8 +42,14 @@ public final class IdentifyModel extends AndroidViewModel {
         return preparing || recorder != null;
     }
 
-    String text(int id, Object... args) {
-        return getApplication().getString(id, args);
+    static final class Message {
+        final int id;
+        final Object[] args;
+
+        Message(int id, Object... args) {
+            this.id = id;
+            this.args = args;
+        }
     }
 
     static String label(SpeakerEntity person) {
@@ -65,16 +71,16 @@ public final class IdentifyModel extends AndroidViewModel {
     void prepare(Uri uri) {
         if (busy() || closed) return;
         preparing = true;
-        result = text(R.string.working);
+        result = new Message(R.string.working);
         changes.setValue(0);
         Personnel.io.execute(() -> {
             try {
                 if (uri != null) VoiceProfiles.install(getApplication(), uri);
                 int errors = VoiceProfiles.prepare(getApplication());
-                completed(null, errors == 0 ? text(R.string.prepared_voice) :
-                        text(R.string.partial_failure, errors));
+                completed(null, errors == 0 ? new Message(R.string.prepared_voice) :
+                        new Message(R.string.partial_failure, errors));
             } catch (IOException | RuntimeException | LinkageError e) {
-                completed(null, text(uri == null ? R.string.model_error : R.string.import_failed));
+                completed(null, new Message(uri == null ? R.string.model_error : R.string.import_failed));
             }
         });
     }
@@ -93,34 +99,34 @@ public final class IdentifyModel extends AndroidViewModel {
         SampleRecorder active = new SampleRecorder();
         recorder = active;
         ticks = 0;
-        result = text(R.string.remaining, 5);
+        result = new Message(R.string.remaining, 5);
         changes.setValue(0);
         Personnel.io.execute(() -> {
             try {
                 short[] pcm = active.record(5, count -> main.post(() -> {
                     if (recorder != active) return;
                     ticks = count;
-                    result = count >= 50 ? text(R.string.analyzing) : text(R.string.remaining, 5 - count / 10);
+                    result = count >= 50 ? new Message(R.string.analyzing) : new Message(R.string.remaining, 5 - count / 10);
                     changes.setValue(count);
                 }));
                 long id;
                 try {
                     id = VoiceProfiles.identify(getApplication(), pcm, candidates);
                 } catch (IOException | RuntimeException | LinkageError error) {
-                    completed(active, text(R.string.model_error));
+                    completed(active, new Message(R.string.model_error));
                     return;
                 }
-                completed(active, id == VoiceMatch.UNKNOWN ? text(R.string.unknown) :
-                        text(R.string.recognized, labels.get(id)));
+                completed(active, id == VoiceMatch.UNKNOWN ? new Message(R.string.unknown) :
+                        new Message(R.string.recognized, labels.get(id)));
             } catch (SampleRecorder.Silent e) {
-                completed(active, text(R.string.silent));
+                completed(active, new Message(R.string.silent));
             } catch (IOException | RuntimeException | LinkageError e) {
-                completed(active, text(R.string.audio_error));
+                completed(active, new Message(R.string.audio_error));
             }
         });
     }
 
-    private void completed(SampleRecorder active, String message) {
+    private void completed(SampleRecorder active, Message message) {
         main.post(() -> {
             if (closed || recorder != active) return;
             recorder = null;
@@ -134,7 +140,7 @@ public final class IdentifyModel extends AndroidViewModel {
         if (recorder == null) return;
         recorder.cancel();
         recorder = null;
-        result = "";
+        result = null;
         changes.setValue(0);
     }
 

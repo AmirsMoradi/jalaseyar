@@ -6,7 +6,7 @@
     android:layout_marginVertical="5dp"
     android:clickable="true"
     android:focusable="true"
-    android:layoutDirection="rtl">
+    android:layoutDirection="locale">
   <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"

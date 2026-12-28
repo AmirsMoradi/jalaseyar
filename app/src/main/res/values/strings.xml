@@ -1,8 +1,13 @@
 <resources>
-    <string name="app_name">جلسه‌یار</string>
-    <string name="meetings">جلسه‌های ذخیره‌شده</string>
-    <string name="speakers">افراد ثبت‌شده</string>
+    <string name="app_name" translatable="false">JalaseYar</string>
+    <string name="meetings">Saved meetings</string>
+    <string name="speakers">Registered people</string>
     <style name="Theme.JalaseYar" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">#008577</item>
     </style>
+    <string name="language">App language</string>
+    <string name="system_language">Use device language</string>
+    <string name="english" translatable="false">English</string>
+    <string name="persian" translatable="false">فارسی</string>
+    <string name="language_menu" translatable="false">English  /  فارسی</string>
 </resources>

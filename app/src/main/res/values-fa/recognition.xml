@@ -1,0 +1,21 @@
+<resources>
+    <string name="identify">تشخیص گوینده</string>
+    <string name="prepared_voice">اثر انگشت صوتی آماده است</string>
+    <string name="pending_voice">اطلاعات ذخیره شد. برای آماده‌سازی صدا به «تشخیص گوینده» بروید.</string>
+    <string name="model_missing">برای راه‌اندازی، فایل مدل CAM++ را از حافظهٔ دستگاه انتخاب کنید. این کار فقط یک بار لازم است.</string>
+    <string name="model_loaded">مدل CAM++ روی گوشی نصب است</string>
+    <string name="import_model">انتخاب فایل مدل</string>
+    <string name="prepare">آماده‌سازی نمونه‌های قبلی</string>
+    <string name="candidates">افراد حاضر در آزمون</string>
+    <string name="test_help">فقط افراد حاضر را انتخاب کنید. با رضایت گوینده، از او بخواهید ۵ ثانیه به‌تنهایی و با صدای طبیعی صحبت کند. صدای آزمون ذخیره نمی‌شود.</string>
+    <string name="no_profiles">برای شروع، در «مدیریت پرسنل» یک نمونهٔ صدا ثبت کنید.</string>
+    <string name="test_voice">آزمون ۵ ثانیه‌ای</string>
+    <string name="working">در حال آماده‌سازی اثر انگشت‌های صوتی…</string>
+    <string name="analyzing">در حال مقایسهٔ صدا…</string>
+    <string name="import_failed">مدل بارگذاری نشد. فایل اصلی با نام بالا را دوباره انتخاب کنید.</string>
+    <string name="partial_failure">تعداد نمونه‌های پردازش‌نشده: %1$d. دوباره تلاش کنید یا صدای این افراد را ضبط کنید.</string>
+    <string name="model_error">پردازش صدا انجام نشد. فایل مدل و نمونه‌های صدا را بررسی کنید.</string>
+    <string name="unknown">گوینده ناشناس است</string>
+    <string name="recognized">گویندهٔ احتمالی: %1$s</string>
+    <string name="not_ready">%1$s (نمونه آماده نیست)</string>
+</resources>
