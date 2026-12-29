@@ -37,7 +37,7 @@ public final class VoiceProfiles {
         return BuildConfig.BUNDLED_VOICE || model(context).length() == MODEL_SIZE;
     }
 
-    private static SpeakerIdentifier open(Context context) throws IOException {
+    static SpeakerIdentifier open(Context context) throws IOException {
         return BuildConfig.BUNDLED_VOICE
                 ? new SherpaIdentifier(context.getAssets(), MODEL_NAME)
                 : new SherpaIdentifier(model(context));

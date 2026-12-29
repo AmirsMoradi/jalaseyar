@@ -52,7 +52,7 @@ public final class NewMeetingActivity extends AppCompatActivity {
         b = ActivityNewMeetingBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         if (state == null) {
-            b.languages.check("fa".equals(MeetingUi.locale(this).getLanguage()) ? R.id.fa : R.id.en);
+            b.languages.check(R.id.fa);
         } else {
             long[] saved = state.getLongArray("attendees");
             if (saved != null) for (long id : saved) selected.add(id);

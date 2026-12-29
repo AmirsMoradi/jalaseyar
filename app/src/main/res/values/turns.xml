@@ -1,0 +1,23 @@
+<resources>
+    <string name="turn_title">Who spoke when</string>
+    <string name="turn_help">Only attendees with voice profiles are matched. Short or overlapping speech may be mislabeled.</string>
+    <string name="turn_none">No attendee has a ready voice profile. Speech will be marked unknown. You can label it manually.</string>
+    <string name="turn_start">Identify speakers offline</string>
+    <string name="turn_repeat">Analyze again</string>
+    <string name="turn_replace">A successful analysis will replace all labels, including manual edits. Continue?</string>
+    <string name="turn_progress">Analyzing on this device · %1$d%%\nLeaving this meeting cancels the analysis.</string>
+    <string name="turn_cancelled">Analysis canceled. Saved results are unchanged.</string>
+    <string name="turn_failed">Could not analyze the recording. Check the audio file, model and available space.</string>
+    <string name="turn_empty">No speech detected. Saved results are unchanged.</string>
+    <string name="turn_saved">Analysis saved on this device.</string>
+    <string name="turn_unknown">Unknown</string>
+    <string name="turn_share">Share of detected speech · %1$s</string>
+    <string name="turn_amount">%1$s  ·  %2$.1f%%</string>
+    <string name="turn_timeline">Speech segments · %1$d</string>
+    <string name="turn_label">Change speaker</string>
+    <string name="turn_manual">%1$s · Edited</string>
+    <string name="turn_previous">Previous</string>
+    <string name="turn_next">Next</string>
+    <string name="turn_page">%1$d / %2$d</string>
+    <string name="turn_play">Play segment</string>
+</resources>

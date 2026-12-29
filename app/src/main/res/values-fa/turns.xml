@@ -1,0 +1,23 @@
+<resources>
+    <string name="turn_title">تفکیک گویندگان</string>
+    <string name="turn_help">صدا فقط با نمونهٔ حاضران همین جلسه مقایسه می‌شود. در صحبت‌های کوتاه یا هم‌زمان احتمال خطا وجود دارد.</string>
+    <string name="turn_none">هیچ‌یک از حاضران نمونهٔ آماده ندارند. بخش‌های گفتار با برچسب «ناشناس» ثبت می‌شوند و می‌توانید نام را دستی انتخاب کنید.</string>
+    <string name="turn_start">شناسایی آفلاین گویندگان</string>
+    <string name="turn_repeat">تحلیل دوباره</string>
+    <string name="turn_replace">با تکمیل تحلیل جدید، همهٔ نام‌گذاری‌ها از جمله اصلاحات دستی جایگزین می‌شوند. ادامه می‌دهید؟</string>
+    <string name="turn_progress">در حال تحلیل روی گوشی · %1$d٪\nبا خروج از این جلسه، تحلیل لغو می‌شود.</string>
+    <string name="turn_cancelled">تحلیل لغو شد. نتیجهٔ قبلی حفظ شد.</string>
+    <string name="turn_failed">تحلیل انجام نشد. فایل صدا، مدل و فضای خالی دستگاه را بررسی کنید.</string>
+    <string name="turn_empty">گفتاری پیدا نشد. نتیجهٔ قبلی تغییری نکرد.</string>
+    <string name="turn_saved">نتیجهٔ تحلیل روی گوشی ذخیره شد.</string>
+    <string name="turn_unknown">ناشناس</string>
+    <string name="turn_share">سهم از کل گفتار · %1$s</string>
+    <string name="turn_amount">%1$s  ·  %2$.1f٪</string>
+    <string name="turn_timeline">بخش‌های گفتار · %1$d</string>
+    <string name="turn_label">اصلاح نام گوینده</string>
+    <string name="turn_manual">%1$s · ویرایش‌شده</string>
+    <string name="turn_previous">قبلی</string>
+    <string name="turn_next">بعدی</string>
+    <string name="turn_page">%1$d / %2$d</string>
+    <string name="turn_play">پخش این بخش</string>
+</resources>

@@ -102,6 +102,21 @@ public class AppDatabaseTest {
     }
 
     @Test
+    public void correctionsAreLimitedToAttendeesAndRemovedWithMeeting() {
+        long a = speakers.insert(new SpeakerEntity("مریم"));
+        long b = speakers.insert(new SpeakerEntity("علی"));
+        MeetingEntity meeting = new MeetingEntity("بررسی");
+        meeting.durationMs = 3200;
+        long id = meetings.createWithAttendees(meeting, Collections.singletonList(a));
+        meetings.replaceTurns(id, Collections.singletonList(new SpeechTurn(id, 500, 3000, null)));
+        assertEquals(0, meetings.correct(id, 500, b));
+        assertEquals(1, meetings.correct(id, 500, a));
+        assertEquals(1, meetings.correct(id, 500, null));
+        meetings.delete(meetings.find(id));
+        assertEquals(0, meetings.correct(id, 500, null));
+    }
+
+    @Test
     public void invalidSpeakerRollsBackMeeting() {
         MeetingEntity meeting = new MeetingEntity("آزمایشی");
         meeting.id = 42;

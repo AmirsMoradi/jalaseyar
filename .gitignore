@@ -6,3 +6,4 @@ build/
 *.onnx
 *.wav
 *.part
+!app/src/main/assets/silero_vad.onnx

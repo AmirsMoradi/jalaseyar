@@ -47,6 +47,7 @@ public abstract class MeetingDao {
 
     @Transaction
     public void replaceAttendees(long meetingId, List<Long> speakerIds) {
+        clearTurns(meetingId);
         clearAttendees(meetingId);
         for (long speakerId : new HashSet<>(speakerIds)) {
             addAttendee(new MeetingAttendeeCrossRef(meetingId, speakerId));
@@ -65,6 +66,40 @@ public abstract class MeetingDao {
 
     @Query("SELECT COUNT(*) FROM meetings")
     public abstract LiveData<Integer> observeCount();
+
+    @Query("SELECT * FROM speech_turns WHERE meetingId=:id ORDER BY startMs")
+    public abstract LiveData<List<SpeechTurn>> turns(long id);
+
+    @Query("SELECT s.* FROM speakers s JOIN meeting_attendees a ON s.id=a.speakerId "
+            + "WHERE a.meetingId=:id ORDER BY s.fullName, s.id")
+    public abstract LiveData<List<SpeakerEntity>> watchAttendees(long id);
+
+    @Query("DELETE FROM speech_turns WHERE meetingId=:id")
+    protected abstract void clearTurns(long id);
+
+    @Insert
+    protected abstract void insertTurns(List<SpeechTurn> turns);
+
+    @Transaction
+    public void replaceTurns(long id, List<SpeechTurn> turns) {
+        MeetingEntity meeting = find(id);
+        if (meeting == null || meeting.active() || turns.isEmpty()) throw new IllegalStateException();
+        HashSet<Long> present = new HashSet<>();
+        for (SpeakerEntity person : attendees(id)) present.add(person.id);
+        int last = 0;
+        for (SpeechTurn turn : turns) {
+            if (turn.meetingId != id || turn.startMs < last || turn.endMs <= turn.startMs
+                    || turn.endMs > meeting.durationMs) throw new IllegalArgumentException();
+            if (!present.contains(turn.speakerId)) turn.speakerId = null;
+            last = turn.endMs;
+        }
+        clearTurns(id);
+        insertTurns(turns);
+    }
+
+    @Query("UPDATE speech_turns SET speakerId=:person, manual=1 WHERE meetingId=:id AND startMs=:start "
+            + "AND (:person IS NULL OR EXISTS (SELECT 1 FROM meeting_attendees WHERE meetingId=:id AND speakerId=:person))")
+    public abstract int correct(long id, int start, Long person);
 
     @Update
     public abstract int update(MeetingEntity meeting);

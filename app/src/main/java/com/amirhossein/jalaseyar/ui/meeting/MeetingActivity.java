@@ -21,6 +21,7 @@ import com.amirhossein.jalaseyar.data.local.AppDatabase;
 import com.amirhossein.jalaseyar.data.local.MeetingDao;
 import com.amirhossein.jalaseyar.data.local.MeetingEntity;
 import com.amirhossein.jalaseyar.data.local.MeetingRow;
+import com.amirhossein.jalaseyar.data.local.SpeechTurn;
 import com.amirhossein.jalaseyar.databinding.ActivityMeetingBinding;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -37,6 +38,9 @@ public final class MeetingActivity extends AppCompatActivity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private boolean started, prepared, dragging, deleting;
     private int position;
+    private TurnPanel panel;
+    private SpeechTurn clip;
+    private boolean waiting;
 
     public static void open(Context context, long id) {
         context.startActivity(new Intent(context, MeetingActivity.class).putExtra("id", id));
@@ -68,6 +72,7 @@ public final class MeetingActivity extends AppCompatActivity {
                 seek(bar.getProgress());
             }
         });
+        panel = new TurnPanel(this, b.turns, getIntent().getLongExtra("id", -1));
         controls(false);
         b.rename.setEnabled(false);
         b.delete.setEnabled(false);
@@ -90,7 +95,8 @@ public final class MeetingActivity extends AppCompatActivity {
         b.location.setText(getString(R.string.details_place, meeting.location));
         b.language.setText(getString(R.string.details_lang, getString(MeetingUi.language(meeting))));
         b.rename.setEnabled(!meeting.active() && !deleting);
-        b.delete.setEnabled(!meeting.active() && !deleting);
+        analysisState(panel.busy());
+        panel.available(!meeting.active() && meeting.durationMs > 0 && meeting.audioPath != null);
         b.markers.removeAllViews();
         if (MeetingUi.hasMarks(meeting)) {
             for (String value : meeting.markers.split(",")) {
@@ -116,6 +122,7 @@ public final class MeetingActivity extends AppCompatActivity {
     private boolean has(String text) { return text != null && !text.isEmpty(); }
 
     private void controls(boolean enabled) {
+        panel.playback(enabled, -1);
         b.play.setEnabled(enabled);
         b.forward.setEnabled(enabled);
         b.rewind.setEnabled(enabled);
@@ -143,6 +150,11 @@ public final class MeetingActivity extends AppCompatActivity {
                 controls(true);
                 seek(position);
             });
+            player.setOnSeekCompleteListener(mp -> {
+                if (mp != player || !waiting || clip == null) return;
+                waiting = false;
+                toggle();
+            });
             player.setOnCompletionListener(mp -> {
                 if (mp == player) {
                     main.removeCallbacks(tick);
@@ -165,13 +177,41 @@ public final class MeetingActivity extends AppCompatActivity {
         }
     }
 
+    void analysisState(boolean busy) {
+        b.delete.setEnabled(!busy && !deleting && meeting != null && !meeting.active());
+    }
+
+    private void endClip() {
+        waiting = false;
+        clip = null;
+        panel.playback(prepared, -1);
+    }
+
+    void playTurn(SpeechTurn turn) {
+        if (!prepared) return;
+        if (AudioRecordingService.active() != null) {
+            toast(R.string.playing_not_allowed);
+            return;
+        }
+        boolean same = clip != null && clip.startMs == turn.startMs;
+        if (player.isPlaying()) toggle();
+        else endClip();
+        if (same) return;
+        seek(turn.startMs);
+        clip = turn;
+        waiting = true;
+        panel.playback(true, turn.startMs);
+    }
+
     private void toggle() {
         if (!prepared) return;
         if (AudioRecordingService.active() != null) {
             toast(R.string.playing_not_allowed);
             return;
         }
+        if (waiting) endClip();
         if (player.isPlaying()) {
+            endClip();
             player.pause();
             main.removeCallbacks(tick);
             b.play.setText(R.string.play_meeting);
@@ -187,15 +227,22 @@ public final class MeetingActivity extends AppCompatActivity {
             if (!prepared || !player.isPlaying()) return;
             if (!dragging) {
                 position = player.getCurrentPosition();
+                if (clip != null && position >= clip.endMs) {
+                    toggle();
+                    b.seek.setProgress(position);
+                    showClock(position);
+                    return;
+                }
                 b.seek.setProgress(position);
                 showClock(position);
             }
-            main.postDelayed(this, 250);
+            main.postDelayed(this, clip == null ? 250 : 35);
         }
     };
 
     private void seek(int ms) {
         if (!prepared) return;
+        if (clip != null) endClip();
         position = Math.max(0, Math.min(ms, b.seek.getMax()));
         player.seekTo(position, MediaPlayer.SEEK_CLOSEST);
         b.seek.setProgress(position);
@@ -273,6 +320,7 @@ public final class MeetingActivity extends AppCompatActivity {
     private void release() {
         main.removeCallbacks(tick);
         prepared = false;
+        endClip();
         controls(false);
         if (player != null) {
             player.release();
