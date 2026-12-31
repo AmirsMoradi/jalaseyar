@@ -121,6 +121,9 @@
                     </LinearLayout>
                 </LinearLayout>
                 <include
+                    android:id="@+id/transcript"
+                    layout="@layout/panel_transcript" />
+                <include
                     android:id="@+id/turns"
                     layout="@layout/panel_turns" />
                 <TextView

@@ -117,6 +117,27 @@ public class AppDatabaseTest {
     }
 
     @Test
+    public void transcriptIsAtomicAndOnlyAttendeesCanBeAssigned() {
+        long a = speakers.insert(new SpeakerEntity("مریم"));
+        long b = speakers.insert(new SpeakerEntity("علی"));
+        MeetingEntity meeting = new MeetingEntity("گزارش");
+        meeting.durationMs = 9000;
+        long id = meetings.createWithAttendees(meeting, Collections.singletonList(a));
+        meetings.replaceLines(id, Collections.singletonList(new TranscriptLine(id, 500, 3000, "جلسه")));
+        assertEquals(0, meetings.editSpeaker(id, 500, b, true));
+        assertEquals(1, meetings.editSpeaker(id, 500, a, true));
+        try {
+            meetings.replaceLines(id, Arrays.asList(new TranscriptLine(id, 10, 3000, "اول"),
+                    new TranscriptLine(id, 2000, 4000, "دوم")));
+            fail();
+        } catch (IllegalArgumentException expected) {
+            assertEquals(1, meetings.editText(id, 500, "جلسهٔ جدید"));
+        }
+        meetings.delete(meetings.find(id));
+        assertEquals(0, meetings.editText(id, 500, "حذف شد"));
+    }
+
+    @Test
     public void invalidSpeakerRollsBackMeeting() {
         MeetingEntity meeting = new MeetingEntity("آزمایشی");
         meeting.id = 42;

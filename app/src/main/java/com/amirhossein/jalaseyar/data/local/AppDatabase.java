@@ -13,8 +13,8 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = {SpeakerEntity.class, MeetingEntity.class, MeetingAttendeeCrossRef.class, SpeechTurn.class},
-        version = 4, exportSchema = true)
+@Database(entities = {SpeakerEntity.class, MeetingEntity.class, MeetingAttendeeCrossRef.class, SpeechTurn.class, TranscriptLine.class},
+        version = 5, exportSchema = true)
 public abstract class AppDatabase extends RoomDatabase {
     public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
         @Override
@@ -33,6 +33,16 @@ public abstract class AppDatabase extends RoomDatabase {
                     + "PRIMARY KEY(meetingId, startMs), FOREIGN KEY(meetingId) REFERENCES meetings(id) "
                     + "ON DELETE CASCADE, FOREIGN KEY(speakerId) REFERENCES speakers(id) ON DELETE SET NULL)");
             db.execSQL("CREATE INDEX index_speech_turns_speakerId ON speech_turns(speakerId)");
+        }
+    };
+
+    public static final Migration MIGRATION_4_5 = new Migration(4, 5) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE transcript_lines (meetingId INTEGER NOT NULL, startMs INTEGER NOT NULL, "
+                    + "endMs INTEGER NOT NULL, text TEXT NOT NULL, speakerId INTEGER, manualSpeaker INTEGER NOT NULL, "
+                    + "PRIMARY KEY(meetingId, startMs), FOREIGN KEY(meetingId) REFERENCES meetings(id) "
+                    + "ON DELETE CASCADE, FOREIGN KEY(speakerId) REFERENCES speakers(id) ON DELETE SET NULL)");
+            db.execSQL("CREATE INDEX index_transcript_lines_speakerId ON transcript_lines(speakerId)");
         }
     };
 
@@ -75,7 +85,7 @@ public abstract class AppDatabase extends RoomDatabase {
             synchronized (AppDatabase.class) {
                 if (instance == null) {
                     instance = Room.databaseBuilder(context.getApplicationContext(),
-                            AppDatabase.class, "jalaseyar.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                            AppDatabase.class, "jalaseyar.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                             .addCallback(RECOVERY).build();
                 }
             }

@@ -101,6 +101,40 @@ public abstract class MeetingDao {
             + "AND (:person IS NULL OR EXISTS (SELECT 1 FROM meeting_attendees WHERE meetingId=:id AND speakerId=:person))")
     public abstract int correct(long id, int start, Long person);
 
+    @Query("SELECT * FROM speech_turns WHERE meetingId=:id ORDER BY startMs")
+    public abstract List<SpeechTurn> savedTurns(long id);
+
+    @Query("SELECT * FROM transcript_lines WHERE meetingId=:id ORDER BY startMs")
+    public abstract LiveData<List<TranscriptLine>> lines(long id);
+
+    @Query("DELETE FROM transcript_lines WHERE meetingId=:id")
+    protected abstract void clearLines(long id);
+
+    @Insert
+    protected abstract void insertLines(List<TranscriptLine> lines);
+
+    @Transaction
+    public void replaceLines(long id, List<TranscriptLine> lines) {
+        MeetingEntity meeting = find(id);
+        if (meeting == null || meeting.active() || lines.isEmpty()) throw new IllegalStateException();
+        int last = 0;
+        for (TranscriptLine line : lines) {
+            if (line.meetingId != id || line.startMs < last || line.endMs <= line.startMs
+                    || line.endMs > meeting.durationMs || line.text.trim().isEmpty()
+                    || line.speakerId != null || line.manualSpeaker) throw new IllegalArgumentException();
+            last = line.endMs;
+        }
+        clearLines(id);
+        insertLines(lines);
+    }
+
+    @Query("UPDATE transcript_lines SET text=:text WHERE meetingId=:id AND startMs=:start AND length(trim(:text))>0")
+    public abstract int editText(long id, int start, String text);
+
+    @Query("UPDATE transcript_lines SET speakerId=:person, manualSpeaker=:manual WHERE meetingId=:id AND startMs=:start "
+            + "AND (:person IS NULL OR EXISTS (SELECT 1 FROM meeting_attendees WHERE meetingId=:id AND speakerId=:person))")
+    public abstract int editSpeaker(long id, int start, Long person, boolean manual);
+
     @Update
     public abstract int update(MeetingEntity meeting);
 

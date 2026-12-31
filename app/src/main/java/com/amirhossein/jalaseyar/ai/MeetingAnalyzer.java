@@ -10,6 +10,7 @@ import com.k2fsa.sherpa.onnx.Vad;
 import com.k2fsa.sherpa.onnx.VadModelConfig;
 
 import java.io.BufferedInputStream;
+import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -52,7 +53,7 @@ public final class MeetingAnalyzer {
         }
     }
 
-    static int readHeader(DataInputStream input, long length) throws IOException {
+    static int readHeader(DataInput input, long length) throws IOException {
         ByteBuffer data = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN);
         input.readFully(data.array());
         int bytes = data.getInt(40);

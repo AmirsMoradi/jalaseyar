@@ -39,6 +39,7 @@ public final class MeetingActivity extends AppCompatActivity {
     private boolean started, prepared, dragging, deleting;
     private int position;
     private TurnPanel panel;
+    private TranscriptPanel transcript;
     private SpeechTurn clip;
     private boolean waiting;
 
@@ -72,6 +73,7 @@ public final class MeetingActivity extends AppCompatActivity {
                 seek(bar.getProgress());
             }
         });
+        transcript = new TranscriptPanel(this, b.transcript, getIntent().getLongExtra("id", -1));
         panel = new TurnPanel(this, b.turns, getIntent().getLongExtra("id", -1));
         controls(false);
         b.rename.setEnabled(false);
@@ -96,7 +98,9 @@ public final class MeetingActivity extends AppCompatActivity {
         b.language.setText(getString(R.string.details_lang, getString(MeetingUi.language(meeting))));
         b.rename.setEnabled(!meeting.active() && !deleting);
         analysisState(panel.busy());
-        panel.available(!meeting.active() && meeting.durationMs > 0 && meeting.audioPath != null);
+        boolean saved = !meeting.active() && meeting.durationMs > 0 && meeting.audioPath != null;
+        panel.available(saved);
+        transcript.available(saved);
         b.markers.removeAllViews();
         if (MeetingUi.hasMarks(meeting)) {
             for (String value : meeting.markers.split(",")) {
@@ -123,6 +127,7 @@ public final class MeetingActivity extends AppCompatActivity {
 
     private void controls(boolean enabled) {
         panel.playback(enabled, -1);
+        transcript.playback(enabled, -1);
         b.play.setEnabled(enabled);
         b.forward.setEnabled(enabled);
         b.rewind.setEnabled(enabled);
@@ -185,6 +190,7 @@ public final class MeetingActivity extends AppCompatActivity {
         waiting = false;
         clip = null;
         panel.playback(prepared, -1);
+        transcript.playback(prepared, -1);
     }
 
     void playTurn(SpeechTurn turn) {
@@ -201,6 +207,7 @@ public final class MeetingActivity extends AppCompatActivity {
         clip = turn;
         waiting = true;
         panel.playback(true, turn.startMs);
+        transcript.playback(true, turn.startMs);
     }
 
     private void toggle() {

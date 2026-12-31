@@ -1,0 +1,21 @@
+<resources>
+    <string name="asr_title">Transcript</string>
+    <string name="asr_start">Transcribe recording</string>
+    <string name="asr_redo">Transcribe again</string>
+    <string name="asr_intro">Audio stays on this device. Speakers are analyzed first if needed.</string>
+    <string name="asr_busy">Another recording is being transcribed. Try again shortly.</string>
+    <string name="asr_wait">Identifying speakers · %1$d%%</string>
+    <string name="asr_work">Transcribing on this device · %1$d%%</string>
+    <string name="asr_stay">Stay in this meeting until processing finishes. Leaving the meeting cancels transcription.</string>
+    <string name="asr_confirm">A successful transcription replaces the existing text and edits. Continue?</string>
+    <string name="asr_failed">Could not complete transcription. Check the audio, free memory and installed model. Previous text is unchanged.</string>
+    <string name="asr_empty">No text was recognized. Previous text is unchanged.</string>
+    <string name="asr_saved">Transcript saved on this device.</string>
+    <string name="asr_search">Search text or speaker</string>
+    <string name="asr_count">Segments · %1$d / %2$d</string>
+    <string name="asr_edit">Edit text</string>
+    <string name="asr_auto">Follow speaker analysis</string>
+    <string name="asr_tip">Tap text to play the audio or tap a name to change the speaker.</string>
+    <string name="asr_missing">Install the full build with the speech model to transcribe recordings.</string>
+    <string name="asr_memory">Not enough free memory for Whisper. Close other apps and try again.</string>
+</resources>

@@ -1,0 +1,47 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:paddingHorizontal="8dp"
+    android:background="@drawable/bg_panel"
+    android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/speaker"
+            style="@style/Link"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="start|center_vertical"
+            android:paddingHorizontal="4dp" />
+        <TextView
+            android:id="@+id/time"
+            style="@style/Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textDirection="ltr" />
+        <ImageButton
+            android:id="@+id/edit"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/asr_edit"
+            android:src="@drawable/ic_edit" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/words"
+        style="@style/Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:drawablePadding="8dp"
+        android:lineSpacingExtra="6dp"
+        android:minHeight="48dp"
+        android:paddingBottom="10dp"
+        android:textColor="@color/ink"
+        android:textDirection="firstStrong"
+        android:textSize="16sp" />
+</LinearLayout>

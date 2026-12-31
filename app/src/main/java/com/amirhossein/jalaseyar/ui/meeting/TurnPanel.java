@@ -38,10 +38,10 @@ final class TurnPanel {
         b.getRoot().setVisibility(View.GONE);
         b.analyze.setOnClickListener(v -> {
             if (model.busy()) model.cancel();
-            else if (turns.isEmpty()) model.start(id);
+            else if (turns.isEmpty()) model.start(id, false);
             else new MaterialAlertDialogBuilder(host).setTitle(R.string.turn_repeat)
                     .setMessage(R.string.turn_replace).setNegativeButton(R.string.cancel, null)
-                    .setPositiveButton(R.string.turn_repeat, (dialog, button) -> model.start(id)).show();
+                    .setPositiveButton(R.string.turn_repeat, (dialog, button) -> model.start(id, false)).show();
         });
         b.previous.setOnClickListener(v -> page(-1));
         b.next.setOnClickListener(v -> page(1));
@@ -87,8 +87,8 @@ final class TurnPanel {
     }
 
     private void status() {
-        boolean busy = model.busy();
-        b.analyze.setEnabled(ready && loaded);
+        boolean busy = model.busy() && !model.writing;
+        b.analyze.setEnabled(ready && loaded && (!model.busy() || busy));
         b.analyze.setText(busy ? R.string.cancel : turns.isEmpty() ? R.string.turn_start : R.string.turn_repeat);
         b.progress.setVisibility(busy ? View.VISIBLE : View.GONE);
         b.getRoot().setKeepScreenOn(busy);
@@ -97,9 +97,9 @@ final class TurnPanel {
             b.hint.setText(host.getString(R.string.turn_progress, model.progress.getValue()));
         } else {
             String hint = host.getString(hasProfiles ? R.string.turn_help : R.string.turn_none);
-            b.hint.setText(model.message == 0 ? hint : host.getString(model.message) + "\n" + hint);
+            b.hint.setText(model.message == 0 || model.writing ? hint : host.getString(model.message) + "\n" + hint);
         }
-        for (RowTurnBinding row : rows) row.edit.setEnabled(!busy && !names.isEmpty());
+        for (RowTurnBinding row : rows) row.edit.setEnabled(!model.busy() && !names.isEmpty());
     }
 
     private String label(Long id) {

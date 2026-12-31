@@ -1,0 +1,21 @@
+<resources>
+    <string name="asr_title">متن جلسه</string>
+    <string name="asr_start">تبدیل صدا به متن</string>
+    <string name="asr_redo">تبدیل دوباره</string>
+    <string name="asr_intro">صدا روی گوشی به متن تبدیل می‌شود. در صورت نیاز، ابتدا گویندگان تفکیک می‌شوند.</string>
+    <string name="asr_busy">تبدیل دیگری در حال اجراست. کمی بعد دوباره تلاش کنید.</string>
+    <string name="asr_wait">در حال تفکیک گویندگان · %1$d٪</string>
+    <string name="asr_work">در حال تبدیل صدا به متن · %1$d٪</string>
+    <string name="asr_stay">تا پایان پردازش در همین جلسه بمانید. خروج از جلسه تبدیل را لغو می‌کند.</string>
+    <string name="asr_confirm">پس از موفقیت، متن جدید جایگزین متن فعلی و ویرایش‌های آن می‌شود. ادامه می‌دهید؟</string>
+    <string name="asr_failed">تبدیل کامل نشد. فایل صدا، حافظهٔ آزاد و نصب نسخهٔ دارای مدل را بررسی کنید. متن قبلی حفظ شده است.</string>
+    <string name="asr_empty">متن قابل تشخیصی به دست نیامد. نتیجهٔ قبلی تغییری نکرد.</string>
+    <string name="asr_saved">متن روی گوشی ذخیره شد.</string>
+    <string name="asr_search">جست‌وجو در متن یا نام گوینده</string>
+    <string name="asr_count">%1$d بخش از %2$d بخش</string>
+    <string name="asr_edit">ویرایش متن</string>
+    <string name="asr_auto">مطابق تفکیک گویندگان</string>
+    <string name="asr_tip">برای شنیدن صدا متن را لمس کنید. با لمس نام، گوینده را تغییر دهید.</string>
+    <string name="asr_missing">این نسخه مدل تبدیل گفتار ندارد. نسخهٔ کامل را نصب کنید.</string>
+    <string name="asr_memory">حافظهٔ موقت گوشی برای اجرای مدل کافی نیست. برنامه‌های دیگر را ببندید و دوباره تلاش کنید.</string>
+</resources>
