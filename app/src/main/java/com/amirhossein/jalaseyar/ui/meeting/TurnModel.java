@@ -8,14 +8,12 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
 
 import com.amirhossein.jalaseyar.R;
 import com.amirhossein.jalaseyar.ai.LlamaSummarizer;
 import com.amirhossein.jalaseyar.ai.Minutes;
 import com.amirhossein.jalaseyar.ai.MeetingAnalyzer;
-import com.amirhossein.jalaseyar.ai.Transcript;
-import com.amirhossein.jalaseyar.ai.TranscriptCheckpoint;
-import com.amirhossein.jalaseyar.ai.WhisperTranscriber;
 import com.amirhossein.jalaseyar.data.local.TranscriptLine;
 import com.amirhossein.jalaseyar.ai.VoiceMatch;
 import com.amirhossein.jalaseyar.ai.VoiceProfiles;
@@ -32,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class TurnModel extends AndroidViewModel {
@@ -39,15 +38,16 @@ public final class TurnModel extends AndroidViewModel {
     final MeetingDao dao;
     int message;
     int completed, windows;
-    long remainingMs;
+    long remainingMs, elapsedMs;
     int page;
     int transcriptPage;
     boolean writing;
     boolean reporting;
     private volatile LlamaSummarizer languageModel;
     private volatile boolean cancelled;
-    private volatile WhisperTranscriber engine;
-    private static final java.util.concurrent.Semaphore decoder = new java.util.concurrent.Semaphore(1);
+    private long meetingId = -1;
+    private final Observer<TranscriptionService.State> updates = this::sync;
+    static final Semaphore decoder = new Semaphore(1);
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final AtomicBoolean running = new AtomicBoolean();
@@ -61,17 +61,47 @@ public final class TurnModel extends AndroidViewModel {
         return progress.getValue() >= 0;
     }
 
+    void connect(long id) {
+        if (meetingId == id) return;
+        meetingId = id;
+        TranscriptionService.progress().observeForever(updates);
+    }
+
+    private void sync(TranscriptionService.State state) {
+        if (state == null || state.id != meetingId || (busy() && !writing)) return;
+        writing = true;
+        reporting = false;
+        completed = state.done;
+        windows = state.total;
+        remainingMs = state.remaining;
+        elapsedMs = state.elapsed;
+        message = state.message;
+        if (message == R.string.asr_saved) transcriptPage = 0;
+        progress.setValue(state.percent);
+    }
+
     void start(long id, boolean transcribe) {
-        process(id, transcribe, false);
+        if (busy()) return;
+        if (!transcribe) {
+            process(id, false);
+            return;
+        }
+        int result = TranscriptionService.start(getApplication(), id, false);
+        if (result != 0) {
+            message = result;
+            writing = true;
+            reporting = false;
+            progress.setValue(-1);
+        }
     }
 
     void report(long id) {
-        process(id, false, true);
+        process(id, true);
     }
 
-    private void process(long id, boolean transcribe, boolean minutes) {
+    private void process(long id, boolean minutes) {
         if (busy()) return;
-        writing = transcribe;
+        writing = false;
         reporting = minutes;
         cancelled = false;
         running.set(true);
@@ -82,20 +112,19 @@ public final class TurnModel extends AndroidViewModel {
         worker.execute(() -> {
             int result;
             try {
-                result = minutes ? summarize(id) : transcribe ? transcribe(id) : analyze(id);
+                result = minutes ? summarize(id) : analyze(id);
             } catch (LlamaSummarizer.StorageFull e) {
                 result = R.string.minutes_space;
             } catch (InterruptedException e) {
                 result = R.string.turn_cancelled;
             } catch (IOException | RuntimeException | LinkageError e) {
                 result = cancelled ? R.string.turn_cancelled :
-                        minutes ? R.string.minutes_failed : transcribe ? R.string.asr_failed : R.string.turn_failed;
+                        minutes ? R.string.minutes_failed : R.string.turn_failed;
             }
             int notice = result;
             main.post(() -> {
                 running.set(false);
                 if (notice == R.string.turn_saved) page = 0;
-                if (notice == R.string.asr_saved) transcriptPage = 0;
                 message = notice;
                 progress.setValue(-1);
             });
@@ -105,67 +134,17 @@ public final class TurnModel extends AndroidViewModel {
     private int analyze(long id) throws IOException, InterruptedException {
         MeetingEntity meeting = dao.find(id);
         if (meeting == null || meeting.active() || meeting.audioPath == null) return R.string.audio_unavailable;
-        return prepareTurns(meeting, false);
-    }
-
-    private int prepareTurns(MeetingEntity meeting, boolean firstPass) throws IOException, InterruptedException {
-        long id = meeting.id;
         Map<Long, byte[]> profiles = new HashMap<>();
         for (SpeakerEntity person : dao.attendees(id)) {
             if (VoiceMatch.valid(person.voiceEmbedding)) profiles.put(person.id, person.voiceEmbedding);
         }
         if (!profiles.isEmpty() && !VoiceProfiles.installed(getApplication())) return R.string.model_missing;
         List<SpeechTurn> turns = MeetingAnalyzer.analyze(getApplication(), id, new File(meeting.audioPath),
-                meeting.language, profiles, () -> !running.get(), value -> progress(firstPass ? value / 5 : value));
-        if (firstPass ? !running.get() : !running.compareAndSet(true, false)) return R.string.turn_cancelled;
+                meeting.language, profiles, () -> !running.get(), this::progress);
+        if (!running.compareAndSet(true, false)) return R.string.turn_cancelled;
         if (turns.isEmpty()) return R.string.turn_empty;
         dao.replaceTurns(id, turns);
         return R.string.turn_saved;
-    }
-
-    private int transcribe(long id) throws IOException, InterruptedException {
-        if (!decoder.tryAcquire()) return R.string.asr_busy;
-        try {
-            MeetingEntity meeting = dao.find(id);
-            if (meeting == null || meeting.active() || meeting.audioPath == null) return R.string.audio_unavailable;
-            List<SpeechTurn> turns = dao.savedTurns(id);
-            if (turns.isEmpty()) {
-                int status = prepareTurns(meeting, true);
-                if (status != R.string.turn_saved) return status;
-                turns = dao.savedTurns(id);
-            }
-            if (!running.get()) throw new InterruptedException();
-            ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
-            getApplication().getSystemService(ActivityManager.class).getMemoryInfo(memory);
-            if (memory.lowMemory || memory.availMem < 1100L * 1024 * 1024) return R.string.asr_memory;
-            progress(20);
-            List<TranscriptLine> lines;
-            try (WhisperTranscriber whisper = new WhisperTranscriber(getApplication().getAssets())) {
-                engine = whisper;
-                long start = android.os.SystemClock.elapsedRealtime();
-                lines = Transcript.run(whisper, id, new File(meeting.audioPath), meeting.language, turns,
-                        (int) meeting.durationMs, getApplication().getNoBackupFilesDir(),
-                        () -> !running.get(), (done, count, processed) -> {
-                            long elapsed = android.os.SystemClock.elapsedRealtime() - start;
-                            main.post(() -> {
-                                if (!running.get() || count == 0) return;
-                                completed = done;
-                                windows = count;
-                                remainingMs = processed < 2 ? 0 : elapsed * (count - done) / processed;
-                                progress.setValue(20 + 79 * done / count);
-                            });
-                        });
-            } finally {
-                engine = null;
-            }
-            if (!running.compareAndSet(true, false)) return R.string.turn_cancelled;
-            if (!lines.isEmpty()) dao.replaceLines(id, lines);
-            TranscriptCheckpoint.clear(getApplication().getNoBackupFilesDir(), id);
-            if (lines.isEmpty()) return R.string.asr_empty;
-            return R.string.asr_saved;
-        } finally {
-            decoder.release();
-        }
     }
 
     private int summarize(long id) throws IOException, InterruptedException {
@@ -235,12 +214,14 @@ public final class TurnModel extends AndroidViewModel {
     }
 
     void cancel() {
+        if (writing) {
+            TranscriptionService.cancel(meetingId);
+            return;
+        }
         cancelled = true;
         running.set(false);
         LlamaSummarizer summary = languageModel;
         if (summary != null) summary.cancel();
-        WhisperTranscriber current = engine;
-        if (current != null) current.cancel();
     }
 
     void assign(SpeechTurn turn, Long id) {
@@ -261,7 +242,8 @@ public final class TurnModel extends AndroidViewModel {
     }
 
     @Override protected void onCleared() {
-        cancel();
+        TranscriptionService.progress().removeObserver(updates);
+        if (!writing) cancel();
         worker.shutdown();
     }
 }

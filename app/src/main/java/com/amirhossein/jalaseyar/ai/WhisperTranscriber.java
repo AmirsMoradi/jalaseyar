@@ -28,15 +28,26 @@ public final class WhisperTranscriber implements Transcriber {
     private static native boolean fastArm();
 
     private long handle;
+    private final int beam;
+    private int threads = 4;
 
     public WhisperTranscriber(AssetManager assets) throws IOException {
-        handle = open(assets);
+        this(assets, 5, false);
+    }
+
+    public WhisperTranscriber(AssetManager assets, int beam, boolean draft) throws IOException {
+        this.beam = beam;
+        handle = open(assets, draft);
         if (handle == 0) throw new IOException();
+    }
+
+    public void threads(int count) {
+        threads = count;
     }
 
     @Override public List<TranscriptLine> decode(long id, int offsetMs, float[] audio, String language)
             throws IOException, InterruptedException {
-        byte[] bytes = recognize(handle, audio, "en".equals(language));
+        byte[] bytes = recognize(handle, audio, "en".equals(language), beam, threads);
         if (bytes == null) throw new IOException();
         List<TranscriptLine> result = new ArrayList<>();
         for (String line : new String(bytes, StandardCharsets.UTF_8).split("\n")) {
@@ -58,8 +69,8 @@ public final class WhisperTranscriber implements Transcriber {
         handle = 0;
     }
 
-    private static native long open(AssetManager assets);
-    private static native byte[] recognize(long ptr, float[] samples, boolean english);
+    private static native long open(AssetManager assets, boolean draft);
+    private static native byte[] recognize(long ptr, float[] samples, boolean english, int beam, int threads);
     private static native void abort(long ptr);
     private static native void release(long ptr);
 }

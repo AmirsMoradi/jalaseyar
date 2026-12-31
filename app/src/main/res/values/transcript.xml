@@ -6,7 +6,7 @@
     <string name="asr_busy">Another recording is being transcribed. Try again shortly.</string>
     <string name="asr_wait">Identifying speakers · %1$d%%</string>
     <string name="asr_work">Transcribing on this device · %1$d%%</string>
-    <string name="asr_stay">Leaving pauses transcription. Start again to resume after the last completed segment.</string>
+    <string name="asr_stay">Transcription continues in the background with the screen off. After stopping, resume in the same mode.</string>
     <string name="asr_confirm">A successful transcription replaces the existing text and edits. Continue?</string>
     <string name="asr_failed">Could not complete transcription. Check the audio, free memory and installed model. Previous text is unchanged.</string>
     <string name="asr_empty">No text was recognized. Previous text is unchanged.</string>

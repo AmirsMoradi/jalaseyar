@@ -1,0 +1,17 @@
+<resources>
+    <string name="asr_channel">تبدیل آفلاین صدا به متن</string>
+    <string name="asr_live_start">تبدیل هم‌زمان با ضبط</string>
+    <string name="asr_live_info">اختیاری · مصرف باتری بیشتر می‌شود. متن پس از پایان ضبط و تکمیل پردازش نمایش داده می‌شود.</string>
+    <string name="asr_live_progress">ضبط ادامه دارد · تعداد قطعه‌های پردازش‌شده %1$d</string>
+    <string name="asr_stop">توقف تبدیل</string>
+    <string name="asr_hot">تبدیل به‌دلیل دمای بالای گوشی متوقف شد. پس از خنک شدن، دوباره شروع کنید.</string>
+    <string name="asr_low">شارژ باتری کم است. گوشی را به شارژ وصل کنید و تبدیل را دوباره شروع کنید.</string>
+    <string name="asr_timeout">مهلت پردازش پس‌زمینه پایان یافت. برای ادامه، جلسه را باز کنید.</string>
+    <string name="mode_accurate">دقیق · مدل کامل</string>
+    <string name="mode_balanced">متعادل · جست‌وجوی محدودتر</string>
+    <string name="mode_draft">پیش‌نویس سریع · دقت کمتر در فارسی</string>
+    <string name="mode_choose">انتخاب حالت تبدیل صدا</string>
+    <string name="mode_selected">حالت تبدیل · %1$s</string>
+    <string name="mode_warning">پیش‌نویس سریع ممکن است خطاهای زیادی داشته باشد. برای صورت‌جلسهٔ رسمی حالت دقیق را انتخاب کنید.</string>
+    <string name="asr_elapsed">زمان از شروع تبدیل تا پایان · %1$s</string>
+</resources>

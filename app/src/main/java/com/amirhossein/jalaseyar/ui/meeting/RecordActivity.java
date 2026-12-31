@@ -4,10 +4,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.format.Formatter;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.amirhossein.jalaseyar.BuildConfig;
 import com.amirhossein.jalaseyar.R;
 import com.amirhossein.jalaseyar.audio.AudioRecordingService;
 import com.amirhossein.jalaseyar.databinding.ActivityRecordBinding;
@@ -20,6 +22,8 @@ public final class RecordActivity extends AppCompatActivity {
     private boolean paused;
     private long lastSecond = -1;
     private int marks = -1;
+    private long meetingId;
+    private boolean live;
 
     public static void open(Context context, String token) {
         context.startActivity(new Intent(context, RecordActivity.class)
@@ -54,7 +58,30 @@ public final class RecordActivity extends AppCompatActivity {
                     b.pause.setEnabled(false);
                     send(AudioRecordingService.STOP);
                 }).show());
+        b.liveText.setOnClickListener(v -> {
+            if (live) {
+                TranscriptionService.cancel(meetingId);
+                return;
+            }
+            AsrMode.choose(this, meetingId, mode -> {
+                if (ending || !key.equals(AudioRecordingService.active())) return;
+                int result = TranscriptionService.start(this, meetingId, true);
+                if (result != 0) Toast.makeText(this, result, Toast.LENGTH_LONG).show();
+            });
+        });
+        TranscriptionService.progress().observe(this, this::showLive);
         AudioRecordingService.live().observe(this, this::render);
+    }
+
+    private void showLive(TranscriptionService.State state) {
+        if (meetingId <= 0 || !BuildConfig.BUNDLED_ASR) return;
+        boolean same = state != null && state.id == meetingId;
+        live = same && state.busy();
+        b.liveText.setVisibility(View.VISIBLE);
+        b.liveStatus.setVisibility(View.VISIBLE);
+        b.liveText.setText(live ? R.string.asr_stop : R.string.asr_live_start);
+        if (live) b.liveStatus.setText(getString(R.string.asr_live_progress, state.done));
+        else b.liveStatus.setText(same && state.message != 0 ? state.message : R.string.asr_live_info);
     }
 
     private void send(String action) {
@@ -78,6 +105,10 @@ public final class RecordActivity extends AppCompatActivity {
             return;
         }
         if (ending) return;
+        if (s.id != meetingId) {
+            meetingId = s.id;
+            showLive(TranscriptionService.progress().getValue());
+        }
         boolean ready = s.id > 0;
         if (lastSecond < 0 || paused != s.paused || b.pause.isEnabled() != ready) {
             paused = s.paused;

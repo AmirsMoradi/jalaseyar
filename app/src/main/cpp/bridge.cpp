@@ -25,13 +25,13 @@ static size_t read_asset(void * ctx, void * dest, size_t count) {
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_amirhossein_jalaseyar_ai_WhisperTranscriber_open(JNIEnv * env, jclass, jobject manager) {
+Java_com_amirhossein_jalaseyar_ai_WhisperTranscriber_open(JNIEnv * env, jclass, jobject manager, jboolean draft) {
     try {
         auto session = std::make_unique<Session>();
         auto assets = AAssetManager_fromJava(env, manager);
         if (!assets) return 0;
         std::unique_ptr<AAsset, decltype(&AAsset_close)> asset(
-                AAssetManager_open(assets, "whisper.bin", AASSET_MODE_STREAMING), AAsset_close);
+                AAssetManager_open(assets, draft ? "whisper-small.bin" : "whisper.bin", AASSET_MODE_STREAMING), AAsset_close);
         if (!asset) return 0;
         whisper_model_loader loader = {
                 asset.get(), read_asset,
@@ -51,7 +51,7 @@ Java_com_amirhossein_jalaseyar_ai_WhisperTranscriber_open(JNIEnv * env, jclass, 
 
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_com_amirhossein_jalaseyar_ai_WhisperTranscriber_recognize(
-        JNIEnv * env, jclass, jlong ptr, jfloatArray samples, jboolean english) {
+        JNIEnv * env, jclass, jlong ptr, jfloatArray samples, jboolean english, jint beam, jint threads) {
     auto session = reinterpret_cast<Session *>(ptr);
     if (!session || session->stopped || !samples) return nullptr;
     try {
@@ -60,9 +60,10 @@ Java_com_amirhossein_jalaseyar_ai_WhisperTranscriber_recognize(
         std::vector<float> audio(std::max(count, 16000), 0.0f);
         env->GetFloatArrayRegion(samples, 0, count, audio.data());
         if (env->ExceptionCheck()) return nullptr;
-        auto params = whisper_full_default_params(WHISPER_SAMPLING_BEAM_SEARCH);
-        params.n_threads = 4;
-        params.beam_search.beam_size = 5;
+        auto params = whisper_full_default_params(beam == 1 ? WHISPER_SAMPLING_GREEDY : WHISPER_SAMPLING_BEAM_SEARCH);
+        params.n_threads = std::clamp<int>(threads, 1, 4);
+        params.greedy.best_of = 1;
+        params.beam_search.beam_size = beam;
         params.language = english ? "en" : "fa";
         params.detect_language = false;
         params.translate = false;

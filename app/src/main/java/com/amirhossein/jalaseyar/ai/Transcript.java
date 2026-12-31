@@ -89,41 +89,103 @@ public final class Transcript {
                                            List<SpeechTurn> turns, int duration,
                                            File directory, BooleanSupplier cancelled, Progress progress)
             throws IOException, InterruptedException {
-        List<TranscriptLine> result = new ArrayList<>();
-        List<int[]> ranges = windows(turns, duration);
-        TranscriptCheckpoint checkpoint = new TranscriptCheckpoint(directory, id, file, language, turns);
-        int next = 0, restored = checkpoint.restore(ranges, result);
-        progress.update(restored, ranges.size(), 0);
-        try (RandomAccessFile wav = new RandomAccessFile(file, "r")) {
-            int total = MeetingAnalyzer.readHeader(wav, wav.length());
-            if (total / 16 != duration) throw new IOException();
-            byte[] raw = new byte[MAX_MS * 32];
-            ByteBuffer pcm = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
+        try (Session session = new Session(engine, id, file, language, directory, "accurate", cancelled)) {
+            return session.finish(turns, duration, progress);
+        }
+    }
+
+    public static final class Session implements AutoCloseable {
+        private final Transcriber engine;
+        private final long id;
+        private final File file, directory;
+        private final String language, mode;
+        private final BooleanSupplier cancelled;
+        private final RandomAccessFile wav;
+        private final byte[] raw = new byte[MAX_MS * 32];
+        private final ByteBuffer pcm = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
+        private final List<TranscriptLine> result = new ArrayList<>();
+        private final List<int[]> prefix = new ArrayList<>();
+        private int next;
+
+        public Session(Transcriber engine, long id, File file, String language, File directory,
+                       String mode, BooleanSupplier cancelled) throws IOException {
+            this.engine = engine;
+            this.id = id;
+            this.file = file;
+            this.language = language;
+            this.directory = directory;
+            this.mode = mode;
+            this.cancelled = cancelled;
+            wav = new RandomAccessFile(file, "r");
+        }
+
+        public int follow(List<SpeechTurn> turns, int duration) throws IOException, InterruptedException {
+            List<int[]> ranges = windows(turns, duration);
+            while (prefix.size() + 1 < ranges.size()) {
+                int[] range = ranges.get(prefix.size());
+                if (range[1] > duration - PADDING) break;
+                decode(range, turns);
+                prefix.add(range);
+            }
+            return prefix.size();
+        }
+
+        private boolean matches(List<int[]> ranges) {
+            if (prefix.size() > ranges.size()) return false;
+            for (int i = 0; i < prefix.size(); i++) {
+                if (!java.util.Arrays.equals(prefix.get(i), ranges.get(i))) return false;
+            }
+            return true;
+        }
+
+        public List<TranscriptLine> finish(List<SpeechTurn> turns, int duration, Progress progress)
+                throws IOException, InterruptedException {
+            wav.seek(0);
+            if (MeetingAnalyzer.readHeader(wav, wav.length()) / 16 != duration) throw new IOException();
+            List<int[]> ranges = windows(turns, duration);
+            String key = "accurate".equals(mode) ? language : language + "/" + mode;
+            TranscriptCheckpoint checkpoint = new TranscriptCheckpoint(directory, id, file, key, turns);
+            if (!matches(ranges)) {
+                result.clear();
+                prefix.clear();
+                next = 0;
+            }
+            int restored = prefix.size();
+            if (restored == 0) restored = checkpoint.restore(ranges, result);
+            else if (restored < ranges.size()) checkpoint.save(restored, result);
+            progress.update(restored, ranges.size(), 0);
             for (int index = restored; index < ranges.size(); index++) {
-                int[] range = ranges.get(index);
-                if (cancelled.getAsBoolean()) throw new InterruptedException();
-                int start = range[0], end = range[1];
-                wav.seek(44L + start * 32L);
-                float[] audio = new float[(end - start) * 16];
-                wav.readFully(raw, 0, audio.length * 2);
-                for (int i = 0; i < audio.length; i++) audio[i] = pcm.getShort(i * 2) / 32768f;
-                List<TranscriptLine> batch = engine.decode(id, start, audio, language);
-                for (TranscriptLine line : batch) {
-                    line.text = clean(line.text);
-                    if (line.text.isEmpty()) continue;
-                    line.startMs = Math.max(line.startMs, start);
-                    line.endMs = Math.min(line.endMs, end);
-                    if (line.endMs <= line.startMs) continue;
-                    while (next < turns.size() && turns.get(next).endMs <= line.startMs) next++;
-                    if (next >= turns.size() || turns.get(next).startMs >= line.endMs) continue;
-                    result.add(line);
-                    start = line.endMs;
-                }
+                decode(ranges.get(index), turns);
                 int done = index + 1;
                 if (done < ranges.size()) checkpoint.save(done, result);
                 progress.update(done, ranges.size(), done - restored);
             }
+            return result;
         }
-        return result;
+
+        private void decode(int[] range, List<SpeechTurn> turns) throws IOException, InterruptedException {
+            if (cancelled.getAsBoolean()) throw new InterruptedException();
+            int start = range[0], end = range[1];
+            wav.seek(44L + start * 32L);
+            float[] audio = new float[(end - start) * 16];
+            wav.readFully(raw, 0, audio.length * 2);
+            for (int i = 0; i < audio.length; i++) audio[i] = pcm.getShort(i * 2) / 32768f;
+            List<TranscriptLine> batch = engine.decode(id, start, audio, language);
+            for (TranscriptLine line : batch) {
+                line.text = clean(line.text);
+                if (line.text.isEmpty()) continue;
+                line.startMs = Math.max(line.startMs, start);
+                line.endMs = Math.min(line.endMs, end);
+                if (line.endMs <= line.startMs) continue;
+                while (next < turns.size() && turns.get(next).endMs <= line.startMs) next++;
+                if (next >= turns.size() || turns.get(next).startMs >= line.endMs) continue;
+                result.add(line);
+                start = line.endMs;
+            }
+        }
+
+        @Override public void close() throws IOException {
+            wav.close();
+        }
     }
 }

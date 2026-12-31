@@ -116,6 +116,21 @@
                         android:layout_marginTop="4dp" />
                 </LinearLayout>
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/liveText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Link"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/asr_live_start"
+                    android:visibility="gone" />
+                <TextView
+                    android:id="@+id/liveStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Caption"
+                    android:gravity="center"
+                    android:visibility="gone" />
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/mark"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

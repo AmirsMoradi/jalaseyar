@@ -1,0 +1,17 @@
+<resources>
+    <string name="asr_channel">Offline transcription</string>
+    <string name="asr_live_start">Transcribe while recording</string>
+    <string name="asr_live_info">Optional · Uses more battery. The transcript appears after recording ends and processing finishes.</string>
+    <string name="asr_live_progress">Recording continues · Segments processed %1$d</string>
+    <string name="asr_stop">Stop transcription</string>
+    <string name="asr_hot">Transcription stopped due to heat. Try again once the phone cools down.</string>
+    <string name="asr_low">Low battery. Connect the charger and start transcription again.</string>
+    <string name="asr_timeout">Background time limit reached. Open the meeting to resume.</string>
+    <string name="mode_accurate">Accurate · Full model</string>
+    <string name="mode_balanced">Balanced · Reduced search</string>
+    <string name="mode_draft">Quick draft · Lower Persian accuracy</string>
+    <string name="mode_choose">Choose transcription mode</string>
+    <string name="mode_selected">Mode · %1$s</string>
+    <string name="mode_warning">Quick drafts may contain many errors. Use Accurate for formal minutes.</string>
+    <string name="asr_elapsed">From start to finish · %1$s</string>
+</resources>

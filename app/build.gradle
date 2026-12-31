@@ -29,13 +29,27 @@ def prepareMinutesModel = tasks.register('prepareMinutesModel', Sync) {
     }
 }
 def phoneOnly = providers.gradleProperty('phoneOnly').map { it.toBoolean() }.getOrElse(false)
+def draftModel = rootProject.file('../JalaseYar-Models/ggml-small-q5_1.bin')
+def bundleDraft = bundleAsr && draftModel.isFile()
 def asrAssets = layout.buildDirectory.dir('generated/asrAssets')
 def prepareAsrModel = tasks.register('prepareAsrModel', Sync) {
-    from asrModel
+    from(asrModel) { rename { 'whisper.bin' } }
+    if (bundleDraft) {
+        from(draftModel) { rename { 'whisper-small.bin' } }
+    }
     into asrAssets
-    rename { 'whisper.bin' }
     doFirst {
         def digest = java.security.MessageDigest.getInstance('SHA-256')
+        if (bundleDraft) {
+            draftModel.withInputStream { input ->
+                byte[] bytes = new byte[262144]
+                int n
+                while ((n = input.read(bytes)) != -1) digest.update(bytes, 0, n)
+            }
+            if (digest.digest().encodeHex().toString() != 'ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb') {
+                throw new GradleException('Unexpected draft model')
+            }
+        }
         asrModel.withInputStream { input ->
             byte[] buffer = new byte[262144]
             int n
@@ -74,9 +88,10 @@ android {
         applicationId 'com.amirhossein.jalaseyar'
         minSdk 26
         targetSdk 35
-        versionCode 12
-        versionName '0.11'
+        versionCode 13
+        versionName '0.12'
         buildConfigField 'boolean', 'BUNDLED_MINUTES', bundleMinutes.toString()
+        buildConfigField 'boolean', 'BUNDLED_DRAFT', bundleDraft.toString()
         buildConfigField 'boolean', 'BUNDLED_ASR', bundleAsr.toString()
         buildConfigField 'boolean', 'BUNDLED_VOICE', bundleVoice.toString()
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'

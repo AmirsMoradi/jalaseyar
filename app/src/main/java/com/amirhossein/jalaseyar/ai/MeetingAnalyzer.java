@@ -28,12 +28,25 @@ public final class MeetingAnalyzer {
 
     private MeetingAnalyzer() {}
 
+    public interface Follow {
+        int awaitSamples(int read, List<SpeechTurn> turns) throws IOException, InterruptedException;
+    }
+
     public static List<SpeechTurn> analyze(Context context, long id, File file, String language,
                                            Map<Long, byte[]> profiles,
                                            BooleanSupplier cancelled, IntConsumer progress)
             throws IOException, InterruptedException {
+        return analyze(context, id, file, language, profiles, cancelled, progress, null);
+    }
+
+    public static List<SpeechTurn> analyze(Context context, long id, File file, String language,
+                                           Map<Long, byte[]> profiles, BooleanSupplier cancelled,
+                                           IntConsumer progress, Follow follow)
+            throws IOException, InterruptedException {
         try (DataInputStream input = new DataInputStream(new BufferedInputStream(new FileInputStream(file)))) {
-            int total = readHeader(input, file.length());
+            int total = 0;
+            if (follow == null) total = readHeader(input, file.length());
+            else input.readFully(new byte[44]);
             VadModelConfig config = new VadModelConfig();
             config.setSampleRate(WavSample.RATE);
             config.setNumThreads(1);
@@ -44,7 +57,7 @@ public final class MeetingAnalyzer {
                 TurnDetector detector = new TurnDetector(id, engine, profiles, cancelled);
                 Vad vad = new Vad(context.getAssets(), config);
                 try {
-                    process(input, total, vad, detector, cancelled, progress);
+                    process(input, total, vad, detector, cancelled, progress, follow);
                     return detector.turns;
                 } finally {
                     vad.release();
@@ -53,7 +66,7 @@ public final class MeetingAnalyzer {
         }
     }
 
-    static int readHeader(DataInput input, long length) throws IOException {
+    public static int readHeader(DataInput input, long length) throws IOException {
         ByteBuffer data = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN);
         input.readFully(data.array());
         int bytes = data.getInt(40);
@@ -66,13 +79,20 @@ public final class MeetingAnalyzer {
     }
 
     private static void process(DataInputStream input, int total, Vad vad, TurnDetector detector,
-                                BooleanSupplier cancelled, IntConsumer progress)
+                                BooleanSupplier cancelled, IntConsumer progress, Follow follow)
             throws IOException, InterruptedException {
         ByteBuffer bytes = ByteBuffer.allocate(BLOCK * 2).order(ByteOrder.LITTLE_ENDIAN);
         float[] frame = new float[BLOCK];
         int last = -1;
         int continuous = 0;
-        for (int read = 0; read < total; ) {
+        boolean finished = follow == null;
+        for (int read = 0; !finished || read < total; ) {
+            if (!finished && total - read < BLOCK) {
+                int available = follow.awaitSamples(read, detector.turns);
+                finished = available < 0;
+                total = Math.abs(available);
+                if (total <= read) throw new IOException();
+            }
             if (cancelled.getAsBoolean()) throw new InterruptedException();
             int count = Math.min(BLOCK, total - read);
             input.readFully(bytes.array(), 0, count * 2);
@@ -81,7 +101,7 @@ public final class MeetingAnalyzer {
             vad.acceptWaveform(frame);
             read += count;
             continuous = vad.isSpeechDetected() ? continuous + BLOCK : 0;
-            if (read == total || continuous >= WavSample.RATE * 14) {
+            if ((finished && read == total) || continuous >= WavSample.RATE * 14) {
                 vad.flush();
                 continuous = 0;
             }
@@ -91,7 +111,7 @@ public final class MeetingAnalyzer {
                 detector.speech(speech.getStart(), speech.getSamples(), total);
             }
             int percent = (int) (read * 99L / total);
-            if (percent != last) {
+            if (finished && percent != last) {
                 last = percent;
                 progress.accept(percent);
             }

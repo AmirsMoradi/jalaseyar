@@ -37,11 +37,15 @@ final class TranscriptPanel {
     private final List<RowTranscriptBinding> rows = new ArrayList<>();
     private boolean loaded, enabled;
     private int playing = -1;
+    private final long meetingId;
 
     TranscriptPanel(MeetingActivity host, PanelTranscriptBinding b, long id) {
         this.host = host;
         this.b = b;
         model = new ViewModelProvider(host).get(TurnModel.class);
+        meetingId = id;
+        model.connect(id);
+        b.asrMode.setOnClickListener(v -> AsrMode.choose(host, id, mode -> status()));
         available(false);
         b.asrAnalyze.setOnClickListener(v -> {
             if (model.busy()) model.cancel();
@@ -89,7 +93,10 @@ final class TranscriptPanel {
 
     private void status() {
         boolean active = model.busy() && model.writing;
-        b.getRoot().setKeepScreenOn(active);
+        AsrMode mode = AsrMode.selected(host, meetingId);
+        b.asrMode.setText(host.getString(R.string.mode_selected, host.getString(mode.label)));
+        b.asrMode.setEnabled(!model.busy());
+        b.asrMode.setVisibility(BuildConfig.BUNDLED_ASR ? View.VISIBLE : View.GONE);
         b.asrProgress.setVisibility(active ? View.VISIBLE : View.GONE);
         b.asrAnalyze.setEnabled(loaded && BuildConfig.BUNDLED_ASR && (!model.busy() || active));
         b.asrAnalyze.setText(active ? R.string.cancel : lines.isEmpty() ? R.string.asr_start : R.string.asr_redo);
@@ -106,8 +113,15 @@ final class TranscriptPanel {
             b.asrHint.setText(instructions);
         } else {
             String hint = host.getString(lines.isEmpty() ? R.string.asr_intro : R.string.asr_tip);
+            if (mode == AsrMode.DRAFT) hint = host.getString(R.string.mode_warning) + "\n" + hint;
             if (!BuildConfig.BUNDLED_ASR) hint = host.getString(R.string.asr_missing);
-            if (model.writing && model.message != 0) hint = host.getString(model.message) + "\n" + hint;
+            if (model.writing && model.message != 0) {
+                String result = host.getString(model.message);
+                if (model.message == R.string.asr_saved && model.elapsedMs > 0) {
+                    result += "\n" + host.getString(R.string.asr_elapsed, MeetingUi.time(host, model.elapsedMs));
+                }
+                hint = result + "\n" + hint;
+            }
             b.asrHint.setText(hint);
         }
         for (RowTranscriptBinding row : rows) {
