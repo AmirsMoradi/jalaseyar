@@ -28,6 +28,12 @@
         android:layout_height="wrap_content"
         android:text="@string/minutes_start" />
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/editReport"
+        style="@style/Action"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/paper_edit" />
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/expand"
         style="@style/Link"
         android:layout_width="match_parent"

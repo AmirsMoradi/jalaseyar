@@ -97,6 +97,11 @@ final class TranscriptPanel {
             int value = model.progress.getValue();
             b.asrProgress.setProgress(value);
             String step = host.getString(value < 20 ? R.string.asr_wait : R.string.asr_work, value);
+            if (model.windows > 0) {
+                step += "\n" + host.getString(R.string.asr_chunks, model.completed, model.windows);
+                if (model.remainingMs > 0) step += "\n" + host.getString(R.string.asr_eta,
+                        MeetingUi.time(host, model.remainingMs));
+            } else if (value == 20) step = host.getString(R.string.minutes_loading);
             String instructions = step + "\n" + host.getString(R.string.asr_stay);
             b.asrHint.setText(instructions);
         } else {

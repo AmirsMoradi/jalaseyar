@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
-import java.util.function.IntConsumer;
 import java.util.regex.Pattern;
 
 public final class Transcript {
@@ -23,6 +22,10 @@ public final class Transcript {
     private static final Pattern SPACES = Pattern.compile("\\s+");
     private static final int MAX_MS = 27000;
     private static final int PADDING = 650;
+
+    public interface Progress {
+        void update(int done, int total, int processedNow);
+    }
 
     private Transcript() {}
 
@@ -84,17 +87,20 @@ public final class Transcript {
 
     public static List<TranscriptLine> run(Transcriber engine, long id, File file, String language,
                                            List<SpeechTurn> turns, int duration,
-                                           BooleanSupplier cancelled, IntConsumer progress)
+                                           File directory, BooleanSupplier cancelled, Progress progress)
             throws IOException, InterruptedException {
         List<TranscriptLine> result = new ArrayList<>();
         List<int[]> ranges = windows(turns, duration);
-        int next = 0;
+        TranscriptCheckpoint checkpoint = new TranscriptCheckpoint(directory, id, file, language, turns);
+        int next = 0, restored = checkpoint.restore(ranges, result);
+        progress.update(restored, ranges.size(), 0);
         try (RandomAccessFile wav = new RandomAccessFile(file, "r")) {
             int total = MeetingAnalyzer.readHeader(wav, wav.length());
             if (total / 16 != duration) throw new IOException();
             byte[] raw = new byte[MAX_MS * 32];
             ByteBuffer pcm = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
-            for (int[] range : ranges) {
+            for (int index = restored; index < ranges.size(); index++) {
+                int[] range = ranges.get(index);
                 if (cancelled.getAsBoolean()) throw new InterruptedException();
                 int start = range[0], end = range[1];
                 wav.seek(44L + start * 32L);
@@ -113,7 +119,9 @@ public final class Transcript {
                     result.add(line);
                     start = line.endMs;
                 }
-                progress.accept((int) (99L * end / duration));
+                int done = index + 1;
+                if (done < ranges.size()) checkpoint.save(done, result);
+                progress.update(done, ranges.size(), done - restored);
             }
         }
         return result;

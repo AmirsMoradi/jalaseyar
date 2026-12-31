@@ -10,7 +10,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class WhisperTranscriber implements Transcriber {
-    static { System.loadLibrary("jalase_asr"); }
+    static {
+        boolean loaded = false;
+        if ("arm64-v8a".equals(android.os.Build.SUPPORTED_ABIS[0])) {
+            try {
+                System.loadLibrary("jalase_cpu");
+                if (fastArm()) {
+                    System.loadLibrary("jalase_fast");
+                    loaded = true;
+                }
+            } catch (UnsatisfiedLinkError ignored) {
+            }
+        }
+        if (!loaded) System.loadLibrary("jalase_asr");
+    }
+
+    private static native boolean fastArm();
 
     private long handle;
 

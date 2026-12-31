@@ -19,6 +19,13 @@
         <activity android:name=".ui.meeting.NewMeetingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.meeting.RecordActivity" android:exported="false" android:launchMode="singleTop" />
         <activity android:name=".ui.meeting.ArchiveActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.meeting.ReportActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.meeting.PdfPreviewActivity" android:exported="false" />
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.pdf"
+            android:grantUriPermissions="true" android:exported="false">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/pdf_paths" />
+        </provider>
         <activity android:name=".ui.meeting.MeetingActivity" android:exported="false" />
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

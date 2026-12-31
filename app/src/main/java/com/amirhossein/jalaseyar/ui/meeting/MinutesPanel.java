@@ -1,5 +1,6 @@
 package com.amirhossein.jalaseyar.ui.meeting;
 
+import android.content.Intent;
 import android.view.View;
 import android.widget.LinearLayout;
 
@@ -27,7 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 
 final class MinutesPanel {
-    private static final int[] HEADINGS = {R.string.minutes_summary, R.string.minutes_decisions,
+    static final int[] HEADINGS = {R.string.minutes_summary, R.string.minutes_decisions,
             R.string.minutes_tasks, R.string.minutes_issues, R.string.minutes_marks};
     private final MeetingActivity host;
     private final PanelMinutesBinding b;
@@ -46,6 +47,8 @@ final class MinutesPanel {
         this.b = b;
         model = new ViewModelProvider(host).get(TurnModel.class);
         b.getRoot().setVisibility(View.GONE);
+        b.editReport.setOnClickListener(v -> host.startActivity(
+                new Intent(host, ReportActivity.class).putExtra("id", id)));
         b.expand.setOnClickListener(v -> {
             expanded = !expanded;
             display();
@@ -103,6 +106,8 @@ final class MinutesPanel {
         boolean active = model.busy() && model.reporting;
         b.getRoot().setKeepScreenOn(active);
         b.minutesProgress.setVisibility(active ? View.VISIBLE : View.GONE);
+        b.editReport.setEnabled(!model.busy() && !invalid);
+        b.editReport.setText(report == null ? R.string.paper_create : R.string.paper_edit);
         b.draft.setEnabled(active || (!model.busy() && !lines.isEmpty() && BuildConfig.BUNDLED_MINUTES));
         b.draft.setText(active ? R.string.cancel : report == null ? R.string.minutes_start : R.string.minutes_redo);
         b.minutesHint.setTextColor(host.getColor(stale || invalid ? R.color.warm : R.color.muted));
@@ -115,7 +120,7 @@ final class MinutesPanel {
         }
         int hint = !BuildConfig.BUNDLED_MINUTES ? R.string.minutes_missing :
                 invalid ? R.string.minutes_failed : stale ? R.string.minutes_stale :
-                report != null ? R.string.minutes_notice :
+                report != null ? (report.edited ? R.string.paper_edited : R.string.minutes_notice) :
                 lines.isEmpty() ? R.string.minutes_first : R.string.minutes_hint;
         String message = host.getString(hint);
         if (model.reporting && model.message != 0 && model.message != R.string.minutes_saved) {
@@ -132,7 +137,7 @@ final class MinutesPanel {
         if (report == null || !expanded) return;
         for (int i = 0; i < HEADINGS.length; i++) {
             SectionMinutesBinding section = SectionMinutesBinding.inflate(host.getLayoutInflater(), b.sections, false);
-            section.heading.setText(HEADINGS[i]);
+            section.heading.setText(report.edited && i == Minutes.MARKED ? R.string.paper_marks : HEADINGS[i]);
             List<Minutes.Entry> entries = new ArrayList<>();
             for (Minutes.Entry item : report.entries) if (item.type == i) entries.add(item);
             section.empty.setVisibility(entries.isEmpty() ? View.VISIBLE : View.GONE);
@@ -154,7 +159,8 @@ final class MinutesPanel {
             row.assignment.setText(host.getString(R.string.minutes_assignment,
                     entry.owner.isEmpty() ? unknown : entry.owner, entry.due.isEmpty() ? unknown : entry.due));
             row.listen.setOnClickListener(v -> host.playTurn(new SpeechTurn(meeting.id, entry.start, entry.end, null)));
-            rows.put(row, entry.start);
+            if (entry.start < 0) row.listen.setVisibility(View.GONE);
+            else rows.put(row, entry.start);
             list.addView(row.getRoot());
         }
         section.more.setVisibility(list.getChildCount() < entries.size() ? View.VISIBLE : View.GONE);

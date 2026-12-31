@@ -1,0 +1,35 @@
+<resources>
+    <string name="paper_edit">Edit minutes and export PDF</string>
+    <string name="paper_create">Write minutes manually</string>
+    <string name="paper_edited">Saved on this device. Review the details before sharing.</string>
+    <string name="paper_intro">Tap an item to edit it. The PDF uses Persian headings and the Solar Hijri calendar.</string>
+    <string name="paper_org">Organization</string>
+    <string name="paper_ref">Document number</string>
+    <string name="paper_chair">Chair</string>
+    <string name="paper_secretary">Secretary</string>
+    <string name="paper_add">Add item</string>
+    <string name="paper_remove">Delete item</string>
+    <string name="paper_confirm">Remove this item from the minutes?</string>
+    <string name="paper_entry">Text</string>
+    <string name="paper_owner">Assigned to</string>
+    <string name="paper_due">Due date</string>
+    <string name="paper_empty">Add at least one item to the minutes.</string>
+    <string name="paper_discard">Discard changes?</string>
+    <string name="paper_leave">Discard</string>
+    <string name="paper_save_preview">Save and preview PDF</string>
+    <string name="paper_preview">PDF preview</string>
+    <string name="paper_save">Save PDF</string>
+    <string name="paper_share">Share PDF</string>
+    <string name="paper_saved">PDF saved.</string>
+    <string name="paper_error">Could not open or save the PDF. Check available storage.</string>
+    <string name="paper_conflict">The saved version changed. Reopen the minutes to review it.</string>
+    <string name="paper_stale">The transcript or speakers changed. Check the entries before saving.</string>
+    <string name="paper_page">Page %1$d of %2$d</string>
+    <string name="paper_prev">Previous</string>
+    <string name="paper_next">Next</string>
+    <string name="paper_marks">Highlights</string>
+    <string name="asr_chunks">Segments processed · %1$d / %2$d</string>
+    <string name="asr_eta">Estimated time left · %1$s</string>
+    <string name="paper_modify">Edit</string>
+    <string name="paper_required">Enter the text.</string>
+</resources>

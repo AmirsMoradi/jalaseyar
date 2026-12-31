@@ -16,6 +16,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.amirhossein.jalaseyar.R;
+import com.amirhossein.jalaseyar.ai.TranscriptCheckpoint;
 import com.amirhossein.jalaseyar.audio.AudioRecordingService;
 import com.amirhossein.jalaseyar.data.local.AppDatabase;
 import com.amirhossein.jalaseyar.data.local.MeetingDao;
@@ -312,6 +313,7 @@ public final class MeetingActivity extends AppCompatActivity {
                 if (audio != null && audio.exists() && (!getFilesDir().equals(audio.getParentFile())
                         || !audio.getName().startsWith("meeting_") || !audio.delete())) throw new IOException();
                 if (dao.delete(target) != 1) throw new IOException();
+                TranscriptCheckpoint.clear(getNoBackupFilesDir(), target.id);
                 runOnUiThread(() -> {
                     toast(R.string.removed_meeting);
                     finish();

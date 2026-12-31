@@ -14,6 +14,7 @@ import com.amirhossein.jalaseyar.ai.LlamaSummarizer;
 import com.amirhossein.jalaseyar.ai.Minutes;
 import com.amirhossein.jalaseyar.ai.MeetingAnalyzer;
 import com.amirhossein.jalaseyar.ai.Transcript;
+import com.amirhossein.jalaseyar.ai.TranscriptCheckpoint;
 import com.amirhossein.jalaseyar.ai.WhisperTranscriber;
 import com.amirhossein.jalaseyar.data.local.TranscriptLine;
 import com.amirhossein.jalaseyar.ai.VoiceMatch;
@@ -37,6 +38,8 @@ public final class TurnModel extends AndroidViewModel {
     final MutableLiveData<Integer> progress = new MutableLiveData<>(-1);
     final MeetingDao dao;
     int message;
+    int completed, windows;
+    long remainingMs;
     int page;
     int transcriptPage;
     boolean writing;
@@ -73,6 +76,8 @@ public final class TurnModel extends AndroidViewModel {
         cancelled = false;
         running.set(true);
         message = 0;
+        completed = windows = 0;
+        remainingMs = 0;
         progress.setValue(0);
         worker.execute(() -> {
             int result;
@@ -137,14 +142,26 @@ public final class TurnModel extends AndroidViewModel {
             List<TranscriptLine> lines;
             try (WhisperTranscriber whisper = new WhisperTranscriber(getApplication().getAssets())) {
                 engine = whisper;
+                long start = android.os.SystemClock.elapsedRealtime();
                 lines = Transcript.run(whisper, id, new File(meeting.audioPath), meeting.language, turns,
-                        (int) meeting.durationMs, () -> !running.get(), value -> progress(20 + value * 4 / 5));
+                        (int) meeting.durationMs, getApplication().getNoBackupFilesDir(),
+                        () -> !running.get(), (done, count, processed) -> {
+                            long elapsed = android.os.SystemClock.elapsedRealtime() - start;
+                            main.post(() -> {
+                                if (!running.get() || count == 0) return;
+                                completed = done;
+                                windows = count;
+                                remainingMs = processed < 2 ? 0 : elapsed * (count - done) / processed;
+                                progress.setValue(20 + 79 * done / count);
+                            });
+                        });
             } finally {
                 engine = null;
             }
             if (!running.compareAndSet(true, false)) return R.string.turn_cancelled;
+            if (!lines.isEmpty()) dao.replaceLines(id, lines);
+            TranscriptCheckpoint.clear(getApplication().getNoBackupFilesDir(), id);
             if (lines.isEmpty()) return R.string.asr_empty;
-            dao.replaceLines(id, lines);
             return R.string.asr_saved;
         } finally {
             decoder.release();
@@ -172,9 +189,20 @@ public final class TurnModel extends AndroidViewModel {
             } finally {
                 languageModel = null;
             }
-            String report = ReportData.encode(minutes.signature(), entries);
+            ReportData draft = new ReportData();
+            if (meeting.summaryReport != null) {
+                try {
+                    draft = new ReportData(meeting.summaryReport);
+                } catch (org.json.JSONException ignored) {
+                }
+            }
+            draft.entries.clear();
+            draft.entries.addAll(entries);
+            draft.signature = minutes.signature();
+            draft.edited = false;
+            String report = draft.encode();
             if (!running.compareAndSet(true, false)) return R.string.turn_cancelled;
-            return dao.saveReport(id, report) == 1 ? R.string.minutes_saved : R.string.minutes_failed;
+            return dao.saveReport(id, meeting.summaryReport, report) == 1 ? R.string.minutes_saved : R.string.minutes_failed;
         } finally {
             decoder.release();
         }

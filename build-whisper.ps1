@@ -33,4 +33,21 @@ foreach ($abi in $Abis) {
     & "$ndk/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-strip.exe" --strip-unneeded `
         "$dir/libjalase_asr.so" -o "$dest/libjalase_asr.so"
     if ($LASTEXITCODE) { throw 'Stripping failed' }
+    if ($abi -eq 'arm64-v8a') {
+        & "$cmake/cmake.exe" --build $dir --target jalase_cpu
+        if ($LASTEXITCODE) { throw 'CPU feature probe failed' }
+        Copy-Item "$dir/libjalase_cpu.so" $dest
+        $fast = Join-Path $root 'arm64-dotprod'
+        & "$cmake/cmake.exe" -S "$src/cpp" -B $fast -G Ninja "-DCMAKE_MAKE_PROGRAM=$cmake/ninja.exe" `
+            "-DCMAKE_TOOLCHAIN_FILE=$ndk/build/cmake/android.toolchain.cmake" "-DANDROID_ABI=$abi" `
+            "-DANDROID_PLATFORM=android-26" "-DANDROID_STL=c++_static" "-DWHISPER_SOURCE=$source" `
+            "-DGGML_CPU_ARM_ARCH=armv8-a+dotprod+fp16" "-DCMAKE_BUILD_TYPE=Release" `
+            "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+        if ($LASTEXITCODE) { throw 'Fast build setup failed' }
+        & "$cmake/cmake.exe" --build $fast --parallel 5 --target jalase_asr
+        if ($LASTEXITCODE) { throw 'Fast build failed' }
+        & "$ndk/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-strip.exe" --strip-unneeded `
+            "$fast/libjalase_asr.so" -o "$dest/libjalase_fast.so"
+        if ($LASTEXITCODE) { throw 'Stripping failed' }
+    }
 }

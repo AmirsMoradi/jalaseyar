@@ -1,0 +1,35 @@
+<resources>
+    <string name="paper_edit">ویرایش صورت‌جلسه و خروجی PDF</string>
+    <string name="paper_create">نوشتن دستی صورت‌جلسه</string>
+    <string name="paper_edited">روی گوشی ذخیره شد. پیش از اشتراک‌گذاری، اطلاعات را بررسی کنید.</string>
+    <string name="paper_intro">برای ویرایش روی هر مورد بزنید. سربرگ و نام امضاکنندگان اختیاری‌اند.</string>
+    <string name="paper_org">نام سازمان یا واحد</string>
+    <string name="paper_ref">شمارهٔ صورت‌جلسه</string>
+    <string name="paper_chair">نام رئیس جلسه</string>
+    <string name="paper_secretary">نام دبیر جلسه</string>
+    <string name="paper_add">افزودن مورد</string>
+    <string name="paper_remove">حذف مورد</string>
+    <string name="paper_confirm">این مورد از صورت‌جلسه حذف شود؟</string>
+    <string name="paper_entry">متن</string>
+    <string name="paper_owner">مسئول انجام کار</string>
+    <string name="paper_due">مهلت انجام</string>
+    <string name="paper_empty">حداقل یک مورد به صورت‌جلسه اضافه کنید.</string>
+    <string name="paper_discard">تغییرات ذخیره‌نشده کنار گذاشته شوند؟</string>
+    <string name="paper_leave">نادیده گرفتن</string>
+    <string name="paper_save_preview">ذخیره و پیش‌نمایش PDF</string>
+    <string name="paper_preview">پیش‌نمایش PDF</string>
+    <string name="paper_save">ذخیرهٔ PDF</string>
+    <string name="paper_share">اشتراک PDF</string>
+    <string name="paper_saved">فایل PDF ذخیره شد.</string>
+    <string name="paper_error">باز کردن یا ذخیرهٔ PDF ممکن نشد. فضای خالی گوشی را بررسی کنید.</string>
+    <string name="paper_conflict">نسخهٔ ذخیره‌شده تغییر کرده است. صورت‌جلسه را دوباره باز کنید.</string>
+    <string name="paper_stale">متن یا گویندگان تغییر کرده‌اند. پیش از ذخیره، موارد زیر را بازبینی کنید.</string>
+    <string name="paper_page">صفحهٔ %1$d از %2$d</string>
+    <string name="paper_prev">قبلی</string>
+    <string name="paper_next">بعدی</string>
+    <string name="paper_marks">نکات مهم</string>
+    <string name="asr_chunks">%1$d از %2$d قطعه پردازش شد</string>
+    <string name="asr_eta">زمان تقریبی باقی‌مانده · %1$s</string>
+    <string name="paper_modify">ویرایش</string>
+    <string name="paper_required">متن را وارد کنید.</string>
+</resources>
