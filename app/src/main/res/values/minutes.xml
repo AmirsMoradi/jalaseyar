@@ -1,0 +1,29 @@
+<resources>
+    <string name="minutes_title">Meeting minutes</string>
+    <string name="minutes_first">Transcribe this recording and check speaker names first.</string>
+    <string name="minutes_hint">Offline on this device. First use needs about 1.2 GB of free storage.</string>
+    <string name="minutes_notice">AI draft. Check decisions and assignments against the recording before using it.</string>
+    <string name="minutes_start">Draft minutes</string>
+    <string name="minutes_redo">Generate again</string>
+    <string name="minutes_confirm">A completed draft will replace the saved minutes. Continue?</string>
+    <string name="minutes_open">Show minutes</string>
+    <string name="minutes_close">Hide minutes</string>
+    <string name="minutes_saved">Minutes saved on this device.</string>
+    <string name="minutes_stale">The transcript or speakers changed. Generate again to update this draft.</string>
+    <string name="minutes_loading">Preparing the on-device model…</string>
+    <string name="minutes_progress">Drafting minutes · %1$d%%\nLeaving this meeting cancels processing.</string>
+    <string name="minutes_failed">Could not complete the draft. Your transcript and previous minutes are unchanged.</string>
+    <string name="minutes_space">Free at least 1.2 GB to prepare the model.</string>
+    <string name="minutes_memory">Not enough free memory. Close other apps and try again.</string>
+    <string name="minutes_missing">Install the full build with the language model to draft minutes.</string>
+    <string name="minutes_summary">Summary and topics</string>
+    <string name="minutes_decisions">Decisions</string>
+    <string name="minutes_tasks">Action items</string>
+    <string name="minutes_issues">Open issues</string>
+    <string name="minutes_marks">Speech near bookmarks</string>
+    <string name="minutes_none">Nothing identified.</string>
+    <string name="minutes_unknown">Not specified</string>
+    <string name="minutes_assignment">Owner  %1$s\nDue  %2$s</string>
+    <string name="minutes_listen">Play source · %1$s</string>
+    <string name="minutes_more">Show more</string>
+</resources>

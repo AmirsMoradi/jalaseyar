@@ -1,0 +1,29 @@
+<resources>
+    <string name="minutes_title">صورت‌جلسه</string>
+    <string name="minutes_first">ابتدا صدا را به متن تبدیل و نام گویندگان را بررسی کنید.</string>
+    <string name="minutes_hint">آفلاین روی گوشی · برای آماده‌سازی اولیه حدود ۱٫۲ گیگابایت فضای خالی لازم است.</string>
+    <string name="minutes_notice">پیش‌نویس هوش مصنوعی است. پیش از استفاده، تصمیم‌ها و مسئول هر کار را با صدای جلسه تطبیق دهید.</string>
+    <string name="minutes_start">تهیهٔ صورت‌جلسه</string>
+    <string name="minutes_redo">تهیهٔ دوباره</string>
+    <string name="minutes_confirm">با آماده شدن پیش‌نویس جدید، گزارش قبلی جایگزین می‌شود. ادامه می‌دهید؟</string>
+    <string name="minutes_open">نمایش گزارش</string>
+    <string name="minutes_close">بستن گزارش</string>
+    <string name="minutes_saved">صورت‌جلسه روی گوشی ذخیره شد.</string>
+    <string name="minutes_stale">متن یا گویندگان تغییر کرده‌اند. برای به‌روزرسانی گزارش، «تهیهٔ دوباره» را بزنید.</string>
+    <string name="minutes_loading">آماده‌سازی مدل روی گوشی…</string>
+    <string name="minutes_progress">تهیهٔ گزارش · %1$d٪\nبا خروج از جلسه پردازش لغو می‌شود.</string>
+    <string name="minutes_failed">تهیهٔ گزارش کامل نشد. متن و گزارش قبلی حفظ شده‌اند.</string>
+    <string name="minutes_space">برای آماده‌سازی مدل، حداقل ۱٫۲ گیگابایت فضا خالی کنید.</string>
+    <string name="minutes_memory">حافظهٔ موقت کافی نیست. برنامه‌های دیگر را ببندید و دوباره تلاش کنید.</string>
+    <string name="minutes_missing">برای تهیهٔ گزارش نسخهٔ کامل دارای مدل زبانی را نصب کنید.</string>
+    <string name="minutes_summary">خلاصه و موضوعات</string>
+    <string name="minutes_decisions">تصمیم‌ها</string>
+    <string name="minutes_tasks">کارهای واگذارشده</string>
+    <string name="minutes_issues">موارد باز</string>
+    <string name="minutes_marks">گفتار نزدیک به نشان‌ها</string>
+    <string name="minutes_none">موردی پیدا نشد.</string>
+    <string name="minutes_unknown">مشخص نشده</string>
+    <string name="minutes_assignment">مسئول کار  %1$s\nمهلت  %2$s</string>
+    <string name="minutes_listen">پخش منبع · %1$s</string>
+    <string name="minutes_more">موارد بیشتر</string>
+</resources>

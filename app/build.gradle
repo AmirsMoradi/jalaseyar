@@ -9,6 +9,25 @@ if (!bundleVoice) {
 }
 def asrModel = rootProject.file('../JalaseYar-Models/ggml-large-v3-turbo-q5_0.bin')
 def bundleAsr = providers.gradleProperty('bundleAsr').map { it.toBoolean() }.getOrElse(bundleVoice && asrModel.isFile())
+def minutesModel = rootProject.file('../JalaseYar-Models/Qwen3-1.7B-Q4_K_M.gguf')
+def bundleMinutes = providers.gradleProperty('bundleMinutes').map { it.toBoolean() }.getOrElse(bundleAsr && minutesModel.isFile())
+def minutesAssets = layout.buildDirectory.dir('generated/minutesAssets')
+def prepareMinutesModel = tasks.register('prepareMinutesModel', Sync) {
+    from minutesModel
+    into minutesAssets
+    rename { 'minutes.gguf' }
+    doFirst {
+        def digest = java.security.MessageDigest.getInstance('SHA-256')
+        minutesModel.withInputStream { input ->
+            byte[] buffer = new byte[262144]
+            int n
+            while ((n = input.read(buffer)) != -1) digest.update(buffer, 0, n)
+        }
+        if (digest.digest().encodeHex().toString() != 'b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897') {
+            throw new GradleException('Unexpected Qwen model')
+        }
+    }
+}
 def phoneOnly = providers.gradleProperty('phoneOnly').map { it.toBoolean() }.getOrElse(false)
 def asrAssets = layout.buildDirectory.dir('generated/asrAssets')
 def prepareAsrModel = tasks.register('prepareAsrModel', Sync) {
@@ -55,8 +74,9 @@ android {
         applicationId 'com.amirhossein.jalaseyar'
         minSdk 26
         targetSdk 35
-        versionCode 10
-        versionName '0.9'
+        versionCode 11
+        versionName '0.10'
+        buildConfigField 'boolean', 'BUNDLED_MINUTES', bundleMinutes.toString()
         buildConfigField 'boolean', 'BUNDLED_ASR', bundleAsr.toString()
         buildConfigField 'boolean', 'BUNDLED_VOICE', bundleVoice.toString()
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
@@ -89,6 +109,7 @@ android {
         buildConfig true
     }
     androidResources {
+        noCompress += 'gguf'
         noCompress += 'bin'
         noCompress += 'onnx'
     }
@@ -98,10 +119,19 @@ android {
     }
 }
 
+if (bundleMinutes) {
+    if (!bundleAsr || !minutesModel.isFile()) throw new GradleException('Missing bundled model')
+    android.sourceSets.main.assets.srcDir(minutesAssets)
+    tasks.named('preBuild').configure { dependsOn prepareMinutesModel }
+}
+
 if (bundleAsr) {
     if (!asrModel.isFile()) throw new GradleException('Missing Whisper model: ' + asrModel)
     def targets = phoneOnly ? ['arm64-v8a'] : ['arm64-v8a', 'x86_64']
     targets.each { abi ->
+        if (bundleMinutes && !file("src/main/jniLibs/$abi/libjalase_minutes.so").isFile()) {
+            throw new GradleException('Missing native engine. Build with build-minutes.ps1')
+        }
         if (!file("src/main/jniLibs/$abi/libjalase_asr.so").isFile()) {
             throw new GradleException('Missing native engine. Build with build-whisper.ps1')
         }

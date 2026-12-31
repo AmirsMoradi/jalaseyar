@@ -40,6 +40,7 @@ public final class MeetingActivity extends AppCompatActivity {
     private int position;
     private TurnPanel panel;
     private TranscriptPanel transcript;
+    private MinutesPanel minutes;
     private SpeechTurn clip;
     private boolean waiting;
 
@@ -73,6 +74,7 @@ public final class MeetingActivity extends AppCompatActivity {
                 seek(bar.getProgress());
             }
         });
+        minutes = new MinutesPanel(this, b.minutes, getIntent().getLongExtra("id", -1));
         transcript = new TranscriptPanel(this, b.transcript, getIntent().getLongExtra("id", -1));
         panel = new TurnPanel(this, b.turns, getIntent().getLongExtra("id", -1));
         controls(false);
@@ -101,6 +103,7 @@ public final class MeetingActivity extends AppCompatActivity {
         boolean saved = !meeting.active() && meeting.durationMs > 0 && meeting.audioPath != null;
         panel.available(saved);
         transcript.available(saved);
+        minutes.show(meeting, saved);
         b.markers.removeAllViews();
         if (MeetingUi.hasMarks(meeting)) {
             for (String value : meeting.markers.split(",")) {
@@ -128,6 +131,7 @@ public final class MeetingActivity extends AppCompatActivity {
     private void controls(boolean enabled) {
         panel.playback(enabled, -1);
         transcript.playback(enabled, -1);
+        minutes.playback(enabled, -1);
         b.play.setEnabled(enabled);
         b.forward.setEnabled(enabled);
         b.rewind.setEnabled(enabled);
@@ -191,6 +195,7 @@ public final class MeetingActivity extends AppCompatActivity {
         clip = null;
         panel.playback(prepared, -1);
         transcript.playback(prepared, -1);
+        minutes.playback(prepared, -1);
     }
 
     void playTurn(SpeechTurn turn) {
@@ -208,6 +213,7 @@ public final class MeetingActivity extends AppCompatActivity {
         waiting = true;
         panel.playback(true, turn.startMs);
         transcript.playback(true, turn.startMs);
+        minutes.playback(true, turn.startMs);
     }
 
     private void toggle() {

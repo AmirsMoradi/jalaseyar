@@ -107,6 +107,12 @@ public abstract class MeetingDao {
     @Query("SELECT * FROM transcript_lines WHERE meetingId=:id ORDER BY startMs")
     public abstract LiveData<List<TranscriptLine>> lines(long id);
 
+    @Query("SELECT * FROM transcript_lines WHERE meetingId=:id ORDER BY startMs")
+    public abstract List<TranscriptLine> savedLines(long id);
+
+    @Query("UPDATE meetings SET summaryReport=:report WHERE id=:id AND status NOT IN ('RECORDING','PAUSED')")
+    public abstract int saveReport(long id, String report);
+
     @Query("DELETE FROM transcript_lines WHERE meetingId=:id")
     protected abstract void clearLines(long id);
 

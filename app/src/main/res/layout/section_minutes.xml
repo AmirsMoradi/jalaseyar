@@ -1,0 +1,30 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:orientation="vertical">
+    <TextView
+        android:id="@+id/heading"
+        style="@style/Heading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="17sp"
+        android:textColor="@color/brand" />
+    <TextView
+        android:id="@+id/empty"
+        style="@style/Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/minutes_none" />
+    <LinearLayout
+        android:id="@+id/items"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/more"
+        style="@style/Link"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/minutes_more" />
+</LinearLayout>

@@ -10,6 +10,8 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.MutableLiveData;
 
 import com.amirhossein.jalaseyar.R;
+import com.amirhossein.jalaseyar.ai.LlamaSummarizer;
+import com.amirhossein.jalaseyar.ai.Minutes;
 import com.amirhossein.jalaseyar.ai.MeetingAnalyzer;
 import com.amirhossein.jalaseyar.ai.Transcript;
 import com.amirhossein.jalaseyar.ai.WhisperTranscriber;
@@ -38,6 +40,9 @@ public final class TurnModel extends AndroidViewModel {
     int page;
     int transcriptPage;
     boolean writing;
+    boolean reporting;
+    private volatile LlamaSummarizer languageModel;
+    private volatile boolean cancelled;
     private volatile WhisperTranscriber engine;
     private static final java.util.concurrent.Semaphore decoder = new java.util.concurrent.Semaphore(1);
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -54,20 +59,32 @@ public final class TurnModel extends AndroidViewModel {
     }
 
     void start(long id, boolean transcribe) {
+        process(id, transcribe, false);
+    }
+
+    void report(long id) {
+        process(id, false, true);
+    }
+
+    private void process(long id, boolean transcribe, boolean minutes) {
         if (busy()) return;
         writing = transcribe;
+        reporting = minutes;
+        cancelled = false;
         running.set(true);
         message = 0;
         progress.setValue(0);
         worker.execute(() -> {
             int result;
             try {
-                result = transcribe ? transcribe(id) : analyze(id);
+                result = minutes ? summarize(id) : transcribe ? transcribe(id) : analyze(id);
+            } catch (LlamaSummarizer.StorageFull e) {
+                result = R.string.minutes_space;
             } catch (InterruptedException e) {
                 result = R.string.turn_cancelled;
             } catch (IOException | RuntimeException | LinkageError e) {
-                result = !running.get() ? R.string.turn_cancelled :
-                        transcribe ? R.string.asr_failed : R.string.turn_failed;
+                result = cancelled ? R.string.turn_cancelled :
+                        minutes ? R.string.minutes_failed : transcribe ? R.string.asr_failed : R.string.turn_failed;
             }
             int notice = result;
             main.post(() -> {
@@ -134,6 +151,35 @@ public final class TurnModel extends AndroidViewModel {
         }
     }
 
+    private int summarize(long id) throws IOException, InterruptedException {
+        if (!decoder.tryAcquire()) return R.string.asr_busy;
+        try {
+            MeetingEntity meeting = dao.find(id);
+            List<TranscriptLine> lines = dao.savedLines(id);
+            if (meeting == null || meeting.active() || lines.isEmpty()) return R.string.minutes_first;
+            Map<Long, String> names = new HashMap<>();
+            for (SpeakerEntity person : dao.attendees(id)) names.put(person.id, person.fullName);
+            Minutes minutes = new Minutes(lines, dao.savedTurns(id), names, meeting.markers, meeting.language);
+            ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+            getApplication().getSystemService(ActivityManager.class).getMemoryInfo(memory);
+            if (memory.lowMemory || memory.availMem < 1550L * 1024 * 1024) return R.string.minutes_memory;
+            List<Minutes.Entry> entries;
+            try (LlamaSummarizer model = new LlamaSummarizer(getApplication(),
+                    () -> !running.get(), value -> progress(value / 5))) {
+                languageModel = model;
+                progress(20);
+                entries = minutes.generate(model, () -> !running.get(), value -> progress(20 + value * 79 / 100));
+            } finally {
+                languageModel = null;
+            }
+            String report = ReportData.encode(minutes.signature(), entries);
+            if (!running.compareAndSet(true, false)) return R.string.turn_cancelled;
+            return dao.saveReport(id, report) == 1 ? R.string.minutes_saved : R.string.minutes_failed;
+        } finally {
+            decoder.release();
+        }
+    }
+
     private void progress(int value) {
         main.post(() -> {
             if (running.get()) progress.setValue(value);
@@ -151,6 +197,7 @@ public final class TurnModel extends AndroidViewModel {
             }
             main.post(() -> {
                 if (!busy()) {
+                    reporting = false;
                     writing = true;
                     message = R.string.error;
                     progress.setValue(-1);
@@ -160,7 +207,10 @@ public final class TurnModel extends AndroidViewModel {
     }
 
     void cancel() {
+        cancelled = true;
         running.set(false);
+        LlamaSummarizer summary = languageModel;
+        if (summary != null) summary.cancel();
         WhisperTranscriber current = engine;
         if (current != null) current.cancel();
     }
@@ -173,8 +223,11 @@ public final class TurnModel extends AndroidViewModel {
             } catch (RuntimeException ignored) {
             }
             main.post(() -> {
-                message = R.string.error;
-                if (!busy()) progress.setValue(-1);
+                if (!busy()) {
+                    writing = reporting = false;
+                    message = R.string.error;
+                    progress.setValue(-1);
+                }
             });
         });
     }

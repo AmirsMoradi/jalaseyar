@@ -121,6 +121,9 @@
                     </LinearLayout>
                 </LinearLayout>
                 <include
+                    android:id="@+id/minutes"
+                    layout="@layout/panel_minutes" />
+                <include
                     android:id="@+id/transcript"
                     layout="@layout/panel_transcript" />
                 <include

@@ -87,7 +87,7 @@ final class TurnPanel {
     }
 
     private void status() {
-        boolean busy = model.busy() && !model.writing;
+        boolean busy = model.busy() && !model.writing && !model.reporting;
         b.analyze.setEnabled(ready && loaded && (!model.busy() || busy));
         b.analyze.setText(busy ? R.string.cancel : turns.isEmpty() ? R.string.turn_start : R.string.turn_repeat);
         b.progress.setVisibility(busy ? View.VISIBLE : View.GONE);
@@ -97,7 +97,7 @@ final class TurnPanel {
             b.hint.setText(host.getString(R.string.turn_progress, model.progress.getValue()));
         } else {
             String hint = host.getString(hasProfiles ? R.string.turn_help : R.string.turn_none);
-            b.hint.setText(model.message == 0 || model.writing ? hint : host.getString(model.message) + "\n" + hint);
+            b.hint.setText(model.message == 0 || model.writing || model.reporting ? hint : host.getString(model.message) + "\n" + hint);
         }
         for (RowTurnBinding row : rows) row.edit.setEnabled(!model.busy() && !names.isEmpty());
     }
